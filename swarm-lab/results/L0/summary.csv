@@ -1,0 +1,4 @@
+type,n,answer_accuracy,mean_f1,tokens_read_by_queen,total_compute_seconds,storage_bytes_per_source_token,queen_tokens_per_correct_answer,compute_seconds_per_correct_answer,cost_per_correct_answer_usd
+single_fact,50,0.6,0.6404,1722.8,14.17,0.0,2871.3,23.62,0.001312
+two_hop,50,0.34,0.4228,1380.1,10.65,0.0,4059.2,31.31,0.001739
+all,100,0.47,0.5316,1551.5,12.41,0.0,3301.0,26.4,0.001467
