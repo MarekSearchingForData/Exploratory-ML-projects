@@ -1,0 +1,22 @@
+experiment,variant,split,id,type,correct,f1,queen_prompt_tokens,queen_completion_tokens,source_tokens,ant_seconds,retrieval_seconds,queen_seconds,total_compute_seconds,storage_bytes,truncated,prediction,gold
+L0,whole_document,test,sf-57277944f1498d1400e8f90a,single_fact,True,1.0,1938,2,1938,0.0,0.0,16.374,16.374,0,False,Counterprogramming,"""philosophy of counterprogramming against its competitors"" | counterprogramming | counterprogramming against its competitors"
+L0,whole_document,test,sf-5737804dc3c5551400e51f0f,single_fact,True,1.0,1783,1,1783,0.0,0.0,14.12,14.12,0,False,Four,four
+L0,whole_document,test,sf-572fffb404bcaa1900d76ff3,single_fact,True,1.0,1732,5,1732,0.0,0.0,14.111,14.111,0,False,9000 BP,9000 BP
+L0,whole_document,test,sf-572957ad1d046914007792dc,single_fact,False,0.0,1581,15,1581,0.0,0.0,13.621,13.621,0,False,The outer chloroplast membrane came from the host's cell membrane infolding.,phagosomal
+L0,whole_document,test,sf-5728742cff5b5019007da248,single_fact,True,1.0,1788,3,1788,0.0,0.0,14.56,14.56,0,False,Ted Fujita,Ted Fujita
+L0,whole_document,test,sf-5730a0778ab72b1400f9c60a,single_fact,True,1.0,1490,3,1490,0.0,0.0,11.01,11.01,0,False,Environmental determinism,environmental determinism
+L0,whole_document,test,sf-5725d61038643c19005acdd3,single_fact,False,0.0,1565,2,1565,0.0,0.0,11.959,11.959,0,False,14,32
+L0,whole_document,test,sf-56e08d32231d4119001ac2af,single_fact,True,1.0,1178,2,1178,0.0,0.0,8.695,8.695,0,False,radiography,braking radiation | radiography
+L0,whole_document,test,sf-56d20650e7d4791d00902615,single_fact,True,1.0,1300,4,1300,0.0,0.0,9.437,9.437,0,False,Marlee Matlin,Marlee Matlin
+L0,whole_document,test,sf-5727d3843acd2414000ded69,single_fact,True,1.0,2056,1,2056,0.0,0.0,16.056,16.056,0,False,seven,core curriculum of seven classes | seven
+L0,whole_document,test,sf-57340111d058e614000b677f,single_fact,True,1.0,1834,3,1834,0.0,0.0,14.62,14.62,0,False,St. Lawrence,"St. Lawrence | St. Lawrence, with primary defenses at Carillon, Quebec, and Louisbourg, | the defense of the St. Lawrence"
+L0,whole_document,test,sf-56d7096b0d65d214001982fc,single_fact,True,1.0,1820,4,1820,0.0,0.0,14.159,14.159,0,False,1998,1998
+L0,whole_document,test,sf-5710eca0a58dae1900cd6b3c,single_fact,False,0.0,1946,3,1946,0.0,0.0,14.896,14.896,0,False,Portarlington,Manakin Town
+L0,whole_document,test,sf-56becaf93aeaaa14008c9485,single_fact,False,0.0,1664,2,1664,0.0,0.0,12.787,12.787,0,False,17,one
+L0,whole_document,test,sf-572faec7b2c2fd1400568337,single_fact,True,1.0,1413,3,1413,0.0,0.0,10.487,10.487,0,False,Queen Elizabeth II,Queen Elizabeth II
+L0,whole_document,test,sf-57291f153f37b31900478043,single_fact,True,1.0,1674,3,1674,0.0,0.0,13.246,13.246,0,False,Turkana,Turkana | in Turkana
+L0,whole_document,test,sf-572a13841d0469140077973f,single_fact,True,1.0,1748,9,1748,0.0,0.0,13.975,13.975,0,False,"Wars and ""violent economic and political shocks""","violent economic and political shocks | wars and ""violent economic and political shocks"""
+L0,whole_document,test,sf-56e126dae3433e1400422c7e,single_fact,False,0.0,1486,1,1486,0.0,0.0,10.811,10.811,0,False,5,several
+L0,whole_document,test,sf-56f8aa749b226e1400dd0da8,single_fact,True,1.0,1645,4,1645,0.0,0.0,13.909,13.909,0,False,The Ten Commandments,"Ten Commandments | Ten Commandments,"
+L0,whole_document,test,sf-57263ea0271a42140099d7c4,single_fact,False,0.0,1856,6,1856,0.0,0.0,16.581,16.581,0,False,Created a suite of network protocols,connect two PDP-11 minicomputers
+L0,whole_document,test,sf-56d98db6dc89441400fdb552,single_fact,False,0.4,1711,4,1711,0.0,0.0,14.8,14.8,0,False,Levi's Stadium,Sun Life Stadium
