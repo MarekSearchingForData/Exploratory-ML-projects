@@ -1,0 +1,10 @@
+numpy
+pandas
+pyarrow
+pyyaml
+requests
+matplotlib
+huggingface_hub
+pytest
+# Only for the CPU stand-in server (not needed when LM Studio serves the model):
+# llama-cpp-python[server]

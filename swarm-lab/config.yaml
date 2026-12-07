@@ -1,0 +1,20 @@
+# Fixed before any experiment runs (brief section 3, rule 3). Change = new dataset version.
+dataset:
+  version: qa-v1
+  seed: 20261207
+  n_single_fact: 100          # SQuAD v1.1 dev, one gold paragraph + 9 same-article paragraphs
+  n_two_hop: 100              # HotpotQA distractor dev, 2 gold + 8 distractor paragraphs
+  paragraphs_per_document: 10
+  test_fraction: 0.5          # stratified by question type
+
+answer_model:                 # one fixed model for every experiment
+  base_url: http://localhost:1234/v1     # LM Studio default; override with SWARMLAB_BASE_URL
+  model: qwen2.5-1.5b-instruct           # override with SWARMLAB_MODEL
+  temperature: 0.0
+  max_answer_tokens: 48
+  max_document_chars: 24000   # "as much as fits": documents longer than this are cut
+
+cost:
+  # Headline metric needs a price for compute. This is a rental-equivalent
+  # placeholder, not a measured figure. Owner to correct.
+  usd_per_compute_hour: 0.20
