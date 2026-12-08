@@ -1,3 +1,101 @@
 experiment,variant,split,id,type,correct,f1,queen_prompt_tokens,queen_completion_tokens,source_tokens,ant_seconds,retrieval_seconds,queen_seconds,total_compute_seconds,storage_bytes,truncated,prediction,gold
 digest,facts_top3,test,sf-57277944f1498d1400e8f90a,single_fact,True,1.0,432,9,592,32.577,0.052,2.739,35.368,1500,False,philosophy of counterprogramming against its competitors,"""philosophy of counterprogramming against its competitors"" | counterprogramming | counterprogramming against its competitors"
 digest,facts_top3,test,sf-5737804dc3c5551400e51f0f,single_fact,True,1.0,588,1,791,51.059,0.053,3.241,54.353,2868,False,Four,four
+digest,facts_top3,test,sf-572fffb404bcaa1900d76ff3,single_fact,True,1.0,391,5,516,29.728,0.056,2.502,32.286,1206,False,9000 BP,9000 BP
+digest,facts_top3,test,sf-572957ad1d046914007792dc,single_fact,False,0.0,272,4,488,20.669,0.054,1.87,22.593,973,False,outer chloroplast membrane,phagosomal
+digest,facts_top3,test,sf-5728742cff5b5019007da248,single_fact,True,1.0,563,3,546,43.233,0.054,3.819,47.106,2222,False,Ted Fujita,Ted Fujita
+digest,facts_top3,test,sf-5730a0778ab72b1400f9c60a,single_fact,True,1.0,487,3,573,35.86,0.066,2.736,38.662,2152,False,Environmental determinism,environmental determinism
+digest,facts_top3,test,sf-5725d61038643c19005acdd3,single_fact,True,1.0,425,2,628,32.04,0.056,2.54,34.636,1381,False,32,32
+digest,facts_top3,test,sf-56e08d32231d4119001ac2af,single_fact,True,1.0,401,2,484,29.439,0.048,2.374,31.861,1542,False,Radiography,braking radiation | radiography
+digest,facts_top3,test,sf-56d20650e7d4791d00902615,single_fact,True,1.0,229,4,243,15.225,0.052,1.609,16.886,661,False,Marlee Matlin,Marlee Matlin
+digest,facts_top3,test,sf-5727d3843acd2414000ded69,single_fact,True,1.0,613,1,663,45.068,0.073,3.659,48.8,2599,False,seven,core curriculum of seven classes | seven
+digest,facts_top3,test,sf-57340111d058e614000b677f,single_fact,True,1.0,587,3,712,45.06,0.066,3.523,48.649,2242,False,St. Lawrence,"St. Lawrence | St. Lawrence, with primary defenses at Carillon, Quebec, and Louisbourg, | the defense of the St. Lawrence"
+digest,facts_top3,test,sf-56d7096b0d65d214001982fc,single_fact,True,0.5,460,6,810,40.307,0.049,2.867,43.223,1596,False,1998 NFL draft,1998
+digest,facts_top3,test,sf-5710eca0a58dae1900cd6b3c,single_fact,True,1.0,537,3,737,39.655,0.068,3.207,42.93,1903,False,Manakin Town,Manakin Town
+digest,facts_top3,test,sf-56becaf93aeaaa14008c9485,single_fact,False,0.0,450,1,585,34.085,0.045,2.479,36.609,1456,False,2,one
+digest,facts_top3,test,sf-572faec7b2c2fd1400568337,single_fact,True,1.0,332,3,493,23.005,0.068,1.968,25.041,1210,False,Queen Elizabeth II,Queen Elizabeth II
+digest,facts_top3,test,sf-57291f153f37b31900478043,single_fact,True,1.0,448,3,492,32.503,0.051,2.633,35.187,1757,False,Turkana,Turkana | in Turkana
+digest,facts_top3,test,sf-572a13841d0469140077973f,single_fact,True,0.875,390,12,519,26.915,0.069,3.028,30.012,1533,False,"Wars and ""violent economic and political shocks"" reduced inequality.","violent economic and political shocks | wars and ""violent economic and political shocks"""
+digest,facts_top3,test,sf-56e126dae3433e1400422c7e,single_fact,False,0.0,331,1,519,24.862,0.06,1.944,26.866,1273,False,4,several
+digest,facts_top3,test,sf-56f8aa749b226e1400dd0da8,single_fact,False,0.0,246,6,352,17.197,0.054,1.653,18.904,727,False,Angels' life in heaven,"Ten Commandments | Ten Commandments,"
+digest,facts_top3,test,sf-57263ea0271a42140099d7c4,single_fact,False,0.75,494,12,547,35.973,0.043,3.282,39.298,1927,False,connected two PDP-11 minicomputers.,connect two PDP-11 minicomputers
+digest,facts_top3,test,sf-56d98db6dc89441400fdb552,single_fact,True,0.8571,250,5,380,16.652,0.053,1.513,18.218,672,False,Miami's Sun Life Stadium,Sun Life Stadium
+digest,facts_top3,test,sf-57296977af94a219006aa3bf,single_fact,True,1.0,312,11,518,23.217,0.048,2.338,25.603,988,False,Stabilize the rest of the chloroplast genome.,help stabilize the rest of the chloroplast genome | stabilize the rest of the chloroplast | stabilize the rest of the chloroplast genome
+digest,facts_top3,test,sf-572843304b864d190016484c,single_fact,False,0.0,611,4,791,47.746,0.086,3.563,51.395,2648,False,1960,1910 | Several University of Chicago professors
+digest,facts_top3,test,sf-572683e6f1498d1400e8e24d,single_fact,False,0.0,440,9,508,31.089,0.051,2.969,34.109,1655,False,AV Festival of international electronic art held in March,NewcastleGateshead
+digest,facts_top3,test,sf-56d98fbfdc89441400fdb562,single_fact,True,1.0,410,11,450,28.645,0.052,2.856,31.553,1224,False,"May 21, 2013.","May 21, 2013"
+digest,facts_top3,test,sf-56e7591b00c9c71400d76ff0,single_fact,False,0.125,398,18,484,31.451,0.046,3.335,34.832,1443,False,"private schools in Alabama, Arkansas, Georgia, Louisiana, Mississippi, Oklahoma, Tennessee and Texas",principal's office | principal's office. | privately in the principal's office
+digest,facts_top3,test,sf-573750f61c4567190057446b,single_fact,False,0.0,364,21,718,28.959,0.066,3.468,32.493,1562,False,Newton's second law states that the units of mass are kilograms and the units of force are newtons.,an equality | fixed | unclear
+digest,facts_top3,test,sf-572ff293947a6a140053ce54,single_fact,False,0.0,726,1,778,52.5,0.05,4.112,56.662,2669,False,Germany,Duisburg | Switzerland
+digest,facts_top3,test,sf-572647e2dd62a815002e805d,single_fact,True,1.0,392,9,598,28.572,0.051,2.743,31.366,1469,False,advanced research and education networking in the United States,advanced research and education networking | advanced research and education networking in the United States
+digest,facts_top3,test,sf-5728fc2eaf94a219006a9eca,single_fact,True,1.0,409,7,526,30.397,0.051,2.625,33.073,1674,False,gastric acid and proteases,gastric acid | gastric acid and proteases
+digest,facts_top3,test,sf-5711119cb654c5140001fae5,single_fact,True,1.0,484,4,722,35.22,0.048,2.672,37.94,1459,False,Dutch Cape Colony,Dutch Cape Colony
+digest,facts_top3,test,sf-571cebc05efbb31900334e4c,single_fact,False,0.0,390,2,484,28.87,0.09,2.303,31.263,1471,False,Metals,"compounds of oxygen | peroxides, chlorates, nitrates, perchlorates, and dichromates"
+digest,facts_top3,test,sf-5726ef73f1498d1400e8f05f,single_fact,False,0.0625,368,18,512,27.25,0.057,3.166,30.473,1603,False,7 to 10 percent of American physician practices reportedly dispense drugs on their own.,it must be issued for a legitimate medical purpose by a licensed practitioner acting in the course of legitimate doctor-patient relationship
+digest,facts_top3,test,sf-56e769dc00c9c71400d770ec,single_fact,True,1.0,273,3,339,20.961,0.087,1.839,22.887,966,False,Sex offenders register,sex offenders | sex offenders register | the sex offenders register
+digest,facts_top3,test,sf-57263fd138643c19005ad37d,single_fact,False,0.0,348,1,592,30.631,0.042,1.963,32.636,1279,False,Yes,"They lost money | They lost money from the beginning, and Sinback, a high-level marketing manager, was given the job of turning the business around | lost money"
+digest,facts_top3,test,sf-5733d7cbd058e614000b63ab,single_fact,False,0.0,372,16,493,26.722,0.057,3.037,29.816,1280,False,"Mi'kmaq and Abenaki, Iroquois Confederation",native tribes
+digest,facts_top3,test,sf-5725fcbe271a42140099d3af,single_fact,True,1.0,297,5,465,24.364,0.058,1.98,26.402,961,False,State Route 41,State Route 41
+digest,facts_top3,test,sf-572ff673b2c2fd140056866b,single_fact,False,0.5,472,6,550,34.372,0.064,2.888,37.324,1556,False,Rhine-Meuse Delta,Rhine Delta
+digest,facts_top3,test,sf-5726e773f1498d1400e8ef6b,single_fact,False,0.5714,595,20,806,45.807,0.049,4.83,50.686,2297,False,6:00 p.m. Eastern Time (9:00 a.m. Pacific Time),12:00 to 6:00 p.m. Eastern Time | Saturday Night Football | late afternoons
+digest,facts_top3,test,sf-5729feaf6aef05140015518b,single_fact,False,0.0,368,4,560,26.091,0.051,2.316,28.458,1165,False,The United States.,second | second-largest | second-largest global producer
+digest,facts_top3,test,sf-56e1aff7cd28a01900c67a6c,single_fact,False,0.0,299,5,431,21.825,0.057,1.749,23.631,985,False,Probabilistic Turing machine,randomized algorithms
+digest,facts_top3,test,sf-56d9c5e7dc89441400fdb7da,single_fact,True,1.0,420,5,474,31.244,0.055,2.444,33.743,1370,False,C. J. Anderson,Anderson | C. J. Anderson
+digest,facts_top3,test,sf-5705ffde52bb891400689788,single_fact,False,0.0,432,22,438,30.104,0.051,3.811,33.966,1581,False,"magnitude 6.7+ earthquakes, San Andreas Fault, magnitude of 8.0, other notable faults",occurrence
+digest,facts_top3,test,sf-573784fa1c45671900574486,single_fact,True,1.0,340,2,581,25.704,0.058,2.111,27.873,1374,False,sea level,from sea level | sea level
+digest,facts_top3,test,sf-57293e983f37b3190047818e,single_fact,False,0.0,451,10,701,32.065,0.071,3.034,35.17,1569,False,1.4 to 5.8 °C,at least 90% | at least 90% certain
+digest,facts_top3,test,sf-5730aef38ab72b1400f9c685,single_fact,False,0.0,405,4,594,32.289,0.054,2.452,34.795,1567,False,1870,1884
+digest,facts_top3,test,sf-5730005db2c2fd1400568706,single_fact,False,0.0,380,1,462,27.059,0.048,1.99,29.097,1408,False,Pakistan,through his writing | writing
+digest,facts_top3,test,sf-573330444776f41900660758,single_fact,True,1.0,423,3,560,31.121,0.047,2.432,33.6,1442,False,John Paul II,John Paul II
+digest,facts_top3,test,sf-56df9e2838dc4217001520f6,single_fact,True,1.0,321,4,385,25.071,0.047,1.946,27.064,1117,False,1856,1856
+digest,facts_top3,test,sf-57265526708984140094c2bd,single_fact,False,0.0,412,2,699,30.86,0.069,2.403,33.332,1540,False,Saudi Arabia,Afghanistan | USSR | USSR's | USSR's invasion
+digest,facts_top3,test,th-5a874ce15542996432c57256,two_hop,False,0.6667,511,2,567,38.301,0.068,2.694,41.063,1714,False,Mississippi,"Laurel, Mississippi"
+digest,facts_top3,test,th-5ae635505542992ae0d16282,two_hop,False,0.0,306,6,338,21.04,0.063,2.145,23.248,821,False,"Queens, New York.","Rochdale, North West England"
+digest,facts_top3,test,th-5a7943ea5542994bb9456fd3,two_hop,False,0.0,427,4,457,31.821,0.071,2.594,34.486,1448,False,Lunar flyby,Moon's surface
+digest,facts_top3,test,th-5a8740ee5542994846c1cd35,two_hop,False,0.5714,366,10,359,25.142,0.068,2.796,28.006,1008,False,The Jungle Book (1994 film),The Jungle Book (1894)
+digest,facts_top3,test,th-5ab56200554299494045ef88,two_hop,False,0.3333,302,6,348,19.572,0.065,2.126,21.763,842,False,1900 Summer Olympics,The Summer Olympic Games
+digest,facts_top3,test,th-5a88a6975542994846c1cea4,two_hop,True,1.0,345,2,334,25.312,0.08,2.069,27.461,797,False,Tony Ducks,Tony Ducks
+digest,facts_top3,test,th-5a88341c5542994846c1ce20,two_hop,False,0.0,370,4,398,26.616,0.081,2.292,28.989,1021,False,Gangster Squad,Zombieland
+digest,facts_top3,test,th-5ae4c8f35542990ba0bbb130,two_hop,False,0.0,460,1,516,33.151,0.077,2.629,35.857,1406,False,Chicago,"the ""celebrity criminal"""
+digest,facts_top3,test,th-5ae20c465542997283cd236a,two_hop,False,0.0,303,5,329,21.701,0.05,2.168,23.919,675,False,Adventure comedy-drama film,3D computer-animated comedy
+digest,facts_top3,test,th-5addb0335542995b365fab5e,two_hop,False,0.1538,382,1,443,25.324,0.066,2.102,27.492,973,False,France,It was held in France from 10 June to 12 July 1998.
+digest,facts_top3,test,th-5abf64265542997ec76fd3eb,two_hop,False,0.0,311,3,319,20.918,0.067,2.061,23.046,793,False,Aus-Rotten,the Netherlands
+digest,facts_top3,test,th-5ab84bab55429934fafe6d49,two_hop,True,1.0,342,6,373,20.93,0.079,2.265,23.274,851,False,Raimond Gaita,Raimond Gaita
+digest,facts_top3,test,th-5ae3eeb25542995dadf2425e,two_hop,True,1.0,294,6,350,20.386,0.07,2.494,22.95,745,False,Caesars Entertainment Corporation.,Caesars Entertainment Corporation
+digest,facts_top3,test,th-5a7fb1765542992e7d278d20,two_hop,False,0.0,283,23,378,22.422,0.072,3.456,25.95,762,False,"Since 1971, it has been given to the people of Boston by the people of Nova Scotia.",for their assistance after the 1917 Halifax Explosion
+digest,facts_top3,test,th-5ac2a41e55429967731025d0,two_hop,True,1.0,327,4,419,23.036,0.068,2.256,25.36,953,False,1694,1694
+digest,facts_top3,test,th-5a7652785542992db9473760,two_hop,True,1.0,301,4,287,18.273,0.074,1.928,20.275,705,False,Wolfgang Becker,Wolfgang Becker
+digest,facts_top3,test,th-5ab2d1c45542992953946877,two_hop,True,1.0,296,4,308,22.771,0.092,2.092,24.955,888,False,Campbell Soup Company,The Campbell Soup Company
+digest,facts_top3,test,th-5ae5b99a5542993aec5ec1ce,two_hop,False,0.0,349,2,391,28.655,0.052,2.172,30.879,967,False,Soil,Drowning Pool
+digest,facts_top3,test,th-5ab7867c5542992aa3b8c822,two_hop,False,1.0,221,5,263,16.409,0.06,1.586,18.055,452,False,A.C.G.T studio,studio A.C.G.T
+digest,facts_top3,test,th-5a9058e655429916514e747e,two_hop,False,0.0,331,2,435,23.838,0.086,2.04,25.964,923,False,BBC Surrey,former English county of Humberside
+digest,facts_top3,test,th-5adc6e035542994650320cec,two_hop,False,0.0,550,2,591,36.179,0.079,3.241,39.499,1656,False,Oregon Ducks,Mark Helfrich
+digest,facts_top3,test,th-5a8765ad5542996e4f3087cf,two_hop,True,1.0,334,3,328,22.402,0.062,2.395,24.859,816,False,Robert Florey,Robert Florey
+digest,facts_top3,test,th-5a83b4d35542996488c2e495,two_hop,True,1.0,355,4,402,27.748,0.066,2.471,30.285,930,False,Denmark and Norway,Denmark and Norway
+digest,facts_top3,test,th-5a84de255542991dd0999e06,two_hop,False,0.8,339,5,349,23.266,0.058,2.256,25.58,1112,False,Nelson DeMille,Nelson Richard DeMille
+digest,facts_top3,test,th-5ae205fd554299234fd043a9,two_hop,False,0.8889,311,4,325,21.62,0.077,1.936,23.633,905,False,Texas Tech Red Raiders,Texas Tech Red Raiders baseball
+digest,facts_top3,test,th-5ab5c8c5554299637185c60d,two_hop,True,1.0,299,1,322,19.192,0.062,1.699,20.953,837,False,No,no
+digest,facts_top3,test,th-5a736e0155429901807db04f,two_hop,True,1.0,389,4,552,29.982,0.064,2.524,32.57,1229,False,McDonnell Douglas,McDonnell Douglas
+digest,facts_top3,test,th-5a793ea55542994bb9456fce,two_hop,False,0.0,339,3,376,21.924,0.06,2.006,23.99,1137,False,Skeptic,The Chronicle of Philanthropy
+digest,facts_top3,test,th-5a72a4645542991f9a20c54c,two_hop,False,0.6667,391,3,468,27.471,0.064,2.392,29.927,1245,False,Delilah,Delilah Luke
+digest,facts_top3,test,th-5adef5fb5542993a75d263be,two_hop,False,0.0,372,2,594,29.429,0.073,2.14,31.642,1122,False,No.,Lambic
+digest,facts_top3,test,th-5a7a1e635542990783324e69,two_hop,True,1.0,465,4,407,32.775,0.078,2.652,35.505,1440,False,NCAA Division II,NCAA Division II
+digest,facts_top3,test,th-5a7ff71a5542992e7d278dd0,two_hop,True,1.0,522,2,562,37.07,0.082,3.279,40.431,1594,False,David Yates,David Yates
+digest,facts_top3,test,th-5ab5062f55429942dd415fd1,two_hop,True,1.0,404,4,463,27.555,0.069,2.492,30.116,1131,False,$60 million,$60 million
+digest,facts_top3,test,th-5ae09d6155429945ae9593d4,two_hop,False,0.0,371,3,452,25.458,0.064,2.249,27.771,1038,False,South Korean film,comedy-drama
+digest,facts_top3,test,th-5a85d4395542996432c570f5,two_hop,True,1.0,220,4,217,12.8,0.075,1.653,14.528,452,False,"Troy, Montana","Troy, Montana"
+digest,facts_top3,test,th-5ae5bcbd55429960a22e0324,two_hop,False,0.6667,412,4,473,33.113,0.059,2.612,35.784,1248,False,1902,in 1902
+digest,facts_top3,test,th-5a8a5c9855429970aeb702be,two_hop,False,0.0,260,2,327,18.138,0.051,1.648,19.837,680,False,George Orwell,Eric Arthur Blair
+digest,facts_top3,test,th-5a81ff1a554299676cceb1c2,two_hop,True,1.0,357,2,424,24.782,0.074,2.242,27.098,1182,False,black cat,black cat
+digest,facts_top3,test,th-5ac09da45542996f0d89cc1d,two_hop,True,1.0,274,1,309,17.68,0.074,1.669,19.423,625,False,orange,orange
+digest,facts_top3,test,th-5ae4be5c5542995ad6573e3a,two_hop,False,0.0,331,2,356,24.797,0.045,2.111,26.953,957,False,Johnny Russell,Buck Owens
+digest,facts_top3,test,th-5abb326055429966062416e7,two_hop,True,0.75,262,10,252,20.143,0.07,2.295,22.508,745,False,"Bury St Edmunds, Suffolk, England.",Bury St Edmunds
+digest,facts_top3,test,th-5a80e47d55429938b6142238,two_hop,True,1.0,415,2,527,33.107,0.055,2.573,35.735,1270,False,No.,no
+digest,facts_top3,test,th-5ae7257a554299572ea54731,two_hop,False,0.0,352,2,349,23.913,0.079,1.968,25.96,968,False,Evey,Evey's mother
+digest,facts_top3,test,th-5ae765bf5542995703ce8c12,two_hop,True,1.0,439,2,448,29.094,0.162,2.869,32.125,1270,False,Colonel,Colonel
+digest,facts_top3,test,th-5a80870d5542992bc0c4a752,two_hop,False,0.4,329,3,412,24.694,0.091,2.255,27.04,928,False,Matt Winer,Matthew Ward Winer
+digest,facts_top3,test,th-5a7d2c8d5542995ed0d16624,two_hop,False,0.0,379,2,428,28.881,0.064,2.093,31.038,1226,False,Elizabeth Fraser,Steven Tyler
+digest,facts_top3,test,th-5a8b8a745542995d1e6f13e4,two_hop,False,0.0,204,2,245,13.821,0.071,1.406,15.298,456,False,Istanbul,Turkey
+digest,facts_top3,test,th-5a8324815542990548d0b184,two_hop,True,1.0,408,2,438,31.667,0.072,2.734,34.473,1366,False,Copenhagen,Copenhagen
+digest,facts_top3,test,th-5ab811e95542995dae37ea22,two_hop,False,0.0,514,2,640,38.821,0.107,3.371,42.299,1515,False,Atlantic Records,Wiz Khalifa
+digest,facts_top3,test,th-5a8318dd55429940e5e1a95e,two_hop,False,0.0,405,2,398,30.056,0.073,2.859,32.988,1141,False,Tom Kitt,Brian Yorkey

@@ -90,3 +90,17 @@
 
 **Next**
 - Queen run on the mixed crowd (bge + nomic) to see whether better retrieval moves answer accuracy, given the queen is the larger limit on two-hop.
+
+## 2026-12-08 — pre-digested facts (text ants, question-blind)
+
+**Ran**
+- Owner's framing: weak machines do the bulk ahead of time and trade storage for compute, so the model has an easier job. Tested the text version: a 1.5B ant rewrites each pulled paragraph as standalone facts (same model as the queen, same three paragraphs as L2 top3); queen answers from the facts. This is close to the brief's L1, question-blind, without a merge tier.
+
+**Learned**
+- 47% against 50% for raw text. Single-fact fell (54% vs 64%), two-hop rose slightly (40% vs 36%, 3 gained and 1 lost). 19% fewer queen tokens.
+- Ant cost 8.1 s per paragraph; facts are 73% of the source length.
+- The L1 gate in the brief applies: summaries from question-blind ants lose detail, so the stored form must keep the original text reachable.
+
+**Next**
+- Candidates that keep the text and add to it instead of replacing it: stored question-answer pairs per paragraph (lookup at question time), or a mid tier that joins the pulled facts once the question is known.
+- Desktop re-run with a stronger queen remains the biggest open item.
