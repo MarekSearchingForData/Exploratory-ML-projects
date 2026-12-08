@@ -1,0 +1,3 @@
+experiment,variant,split,id,type,correct,f1,queen_prompt_tokens,queen_completion_tokens,source_tokens,ant_seconds,retrieval_seconds,queen_seconds,total_compute_seconds,storage_bytes,truncated,prediction,gold
+digest,facts_top3,test,sf-57277944f1498d1400e8f90a,single_fact,True,1.0,432,9,592,32.577,0.052,2.739,35.368,1500,False,philosophy of counterprogramming against its competitors,"""philosophy of counterprogramming against its competitors"" | counterprogramming | counterprogramming against its competitors"
+digest,facts_top3,test,sf-5737804dc3c5551400e51f0f,single_fact,True,1.0,588,1,791,51.059,0.053,3.241,54.353,2868,False,Four,four
