@@ -1,0 +1,25 @@
+split,crowd,variant,ants,single_fact_gold_top1,two_hop_both_gold_top3
+dev,single ant,bge paragraph view,1,0.84,0.72
+dev,single ant,bge sentence view,1,0.86,0.68
+dev,single ant,nomic paragraph view,1,0.74,0.66
+dev,same-kind crowd,random 32-number slices,1,0.32,0.16
+dev,same-kind crowd,random 32-number slices,3,0.22,0.22
+dev,same-kind crowd,random 32-number slices,10,0.54,0.42
+dev,same-kind crowd,random 32-number slices,30,0.72,0.6
+dev,same-kind crowd,random 32-number slices,100,0.88,0.64
+dev,same-kind crowd,random 32-number slices,300,0.86,0.74
+dev,mixed crowd,bge paragraph + bge sentence,2,0.88,0.72
+dev,mixed crowd,bge paragraph + nomic,2,0.8,0.74
+dev,mixed crowd,all three,3,0.88,0.76
+test,single ant,bge paragraph view,1,0.72,0.74
+test,single ant,bge sentence view,1,0.72,0.64
+test,single ant,nomic paragraph view,1,0.66,0.82
+test,same-kind crowd,random 32-number slices,1,0.3,0.24
+test,same-kind crowd,random 32-number slices,3,0.16,0.18
+test,same-kind crowd,random 32-number slices,10,0.5,0.48
+test,same-kind crowd,random 32-number slices,30,0.66,0.56
+test,same-kind crowd,random 32-number slices,100,0.68,0.68
+test,same-kind crowd,random 32-number slices,300,0.66,0.7
+test,mixed crowd,bge paragraph + bge sentence,2,0.76,0.76
+test,mixed crowd,bge paragraph + nomic,2,0.76,0.82
+test,mixed crowd,all three,3,0.74,0.78

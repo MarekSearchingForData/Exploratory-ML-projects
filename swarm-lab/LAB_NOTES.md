@@ -77,3 +77,16 @@
 
 **Next**
 - Content pyramid (gist of a document at the tip, paragraphs, sentences) not tested; this is where mid-level ants would sit.
+
+## 2026-12-08 — crowd of ants voting
+
+**Ran**
+- Owner's idea: hundreds of ants do the same job, strong themes stay, weak ones fade. Retrieval only, pooled index. Same-kind crowd (random 32-number slices of one vector, voting) at 1-300 ants; mixed crowd (bge paragraph view, bge sentence view, nomic) fused by reciprocal rank.
+
+**Learned**
+- Same-kind crowd converges on the single full-vector ant and stops there. An identical ant run 100 times gives 100 identical answers; the ants must differ to add anything.
+- Mixed crowd of two different embedders matched or beat the best member on both question types. Costs one extra embedding pass per paragraph.
+- Not tested with the queen.
+
+**Next**
+- Queen run on the mixed crowd (bge + nomic) to see whether better retrieval moves answer accuracy, given the queen is the larger limit on two-hop.
