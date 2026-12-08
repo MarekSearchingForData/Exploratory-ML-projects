@@ -1,0 +1,11 @@
+split,variant,paragraphs_read,n,both_gold_pulled,names_view_seconds_per_document
+dev,meaning_top2,2,50,0.6,0.00031
+dev,meaning1_plus_names1,2,50,0.48,0.00031
+dev,meaning_top3,3,50,0.78,0.00031
+dev,meaning2_plus_names1,3,50,0.8,0.00031
+dev,meaning1_plus_names2,3,50,0.66,0.00031
+test,meaning_top2,2,50,0.6,0.00029
+test,meaning1_plus_names1,2,50,0.44,0.00029
+test,meaning_top3,3,50,0.76,0.00029
+test,meaning2_plus_names1,3,50,0.74,0.00029
+test,meaning1_plus_names2,3,50,0.54,0.00029

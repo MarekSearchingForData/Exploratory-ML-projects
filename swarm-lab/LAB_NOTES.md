@@ -37,3 +37,15 @@
 - Owner's idea: add groups and mid-level ants based on these results. The two-hop retrieval gap (second passage not pulled) is the place a linking tier would be tested.
 - Per-question record of which paragraphs were pulled is not saved; add it so queen errors can be split from retrieval errors.
 - Still open: re-run L0 and L2 on the desktop model; longer documents.
+
+## 2026-12-08 — second view per paragraph (names), retrieval only
+
+**Ran**
+- Owner's idea: record more than one kind of information per paragraph. Tested a "names" view (capitalised spans plus title) next to the meaning vector; pull the first paragraph by meaning, then follow shared names. Two-hop questions, dev and test, no queen.
+
+**Learned**
+- No gain, usually a loss: both paragraphs pulled 44% (1 meaning + 1 names) against 60% (2 by meaning) on test. See `results/L2_links/`.
+- Raw name overlap is too blunt here; HotpotQA distractors share names with the question by construction.
+
+**Next**
+- Candidate sharper views: questions-this-paragraph-answers vectors written by a small model; per-sentence vectors (late interaction); name links filtered by the question.
