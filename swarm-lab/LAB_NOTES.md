@@ -64,3 +64,16 @@
 **Next**
 - The retrieval side has been pushed three ways (two rounds, names view, sentence vectors) with no gain on two-hop. The next lever is the queen: re-run with the desktop model, or test a mid tier that pre-joins the two pulled facts into one statement.
 - Longer documents and L4 (binding capacity) still open.
+
+## 2026-12-08 — L3 pyramid (multi-depth) vectors
+
+**Ran**
+- Owner's pyramid idea: simple information at the tip (few numbers), more detail lower down. Tested as truncated vectors on a pooled 1,000-paragraph index per split: tip-only search, and a funnel (shortlist 20 on the tip, re-rank on the full vector). Two embedders: bge-small (not trained for truncation) and nomic-embed-text-v1.5 (trained for it).
+
+**Learned**
+- Funnel equals full search from 128 numbers (bge-small) and from 32 (nomic). Tip-only needs a truncation-trained model to hold up.
+- nomic full vectors: two-hop both-in-top-3 80% against 74% for bge-small; single-fact top-1 64% against 72%. A possible swap for the two-hop gap, not yet tested with the queen.
+- Search cost is microseconds at this size; the pyramid pays off only on large pools.
+
+**Next**
+- Content pyramid (gist of a document at the tip, paragraphs, sentences) not tested; this is where mid-level ants would sit.
