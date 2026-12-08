@@ -49,3 +49,18 @@
 
 **Next**
 - Candidate sharper views: questions-this-paragraph-answers vectors written by a small model; per-sentence vectors (late interaction); name links filtered by the question.
+
+## 2026-12-08 — per-sentence vectors and L2 error split
+
+**Ran**
+- Several vectors per paragraph (one per sentence, title prepended), paragraph scored by its best vector; paragraph-only, sentence-only and both; dev and test; retrieval only.
+- Re-derived which paragraphs each L2 variant pulled (`results/L2/pulled.csv`) and split queen accuracy by whether the gold paragraphs were pulled (`results/L2/error_split.csv`).
+
+**Learned**
+- Per-sentence vectors: no gain on two-hop, slightly worse, at 4-5x the storage and 2.5x the ant time. No queen run was done because retrieval did not improve.
+- Error split, two-hop: queen right 42-54% when both paragraphs were pulled, 15-23% when not. Even perfect retrieval would leave this queen near 45-50% on two-hop.
+- Error split, single-fact: queen right about 65-72% when the paragraph was pulled, 0% when not; the pull succeeds 92-98% of the time, so the remaining single-fact errors are the queen's (and the strict judge's).
+
+**Next**
+- The retrieval side has been pushed three ways (two rounds, names view, sentence vectors) with no gain on two-hop. The next lever is the queen: re-run with the desktop model, or test a mid tier that pre-joins the two pulled facts into one statement.
+- Longer documents and L4 (binding capacity) still open.
