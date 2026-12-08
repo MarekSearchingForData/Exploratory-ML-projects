@@ -17,3 +17,23 @@
 - Owner steered toward protocols and small-scale experiments before more harness work: a spec for the shared vector representation, toy binding/decompile experiments, and a small Airflow-style task runner. Waiting on confirmation of that reading.
 - Re-run L0 on the desktop with the LM Studio model to get the real baseline.
 - Open: compute price for the cost metric, rented-compute ceiling, own documents vs public only.
+
+## 2026-12-08 — L2 vector ants, one vector per paragraph
+
+**Ran**
+- Went to L2 ahead of L1 at the owner's steer toward the vector route.
+- Ants: bge-small-en-v1.5 (33M parameters, 384 dimensions, CPU) encodes each paragraph once, question-blind. Query pull by dot product. Queen is the same Qwen2.5-1.5B stand-in as L0.
+- Variants on the test split: 1, 2, 3 pulled paragraphs; 2 paragraphs over two query rounds.
+
+**Learned**
+- Queen reads 4-8x less at equal or slightly better accuracy (45-54% vs 47%). Best overall: two query rounds, 54% at 348 tokens.
+- Single-fact: the right paragraph is pulled 92% of the time at 1 paragraph, 98% at 2.
+- Two-hop: both paragraphs pulled 60% (2 paragraphs), 76% (3), 56% (two rounds). Retrieval misses the second passage often, and the queen is weak even when she has the whole document (34%).
+- Differences between variants are within noise at 50 questions per type.
+- Index is about 10 bytes per source token. Ant encoding is 3.9 s per document on this CPU and dominates compute once the queen reads little.
+- Not yet run from the brief's L2 list: several vectors per chunk (late interaction).
+
+**Next**
+- Owner's idea: add groups and mid-level ants based on these results. The two-hop retrieval gap (second passage not pulled) is the place a linking tier would be tested.
+- Per-question record of which paragraphs were pulled is not saved; add it so queen errors can be split from retrieval errors.
+- Still open: re-run L0 and L2 on the desktop model; longer documents.
