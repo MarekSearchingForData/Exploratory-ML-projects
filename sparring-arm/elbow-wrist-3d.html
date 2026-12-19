@@ -62,7 +62,7 @@ button:hover{background:var(--ink);color:var(--sheet)}
         <div class="f"><label for="wud">Bend the wrist up or down</label><output id="o_wud"></output><input type="range" id="wud" min="-40" max="40" step="1" value="-5"></div>
         <div class="f"><label for="wlr">Bend the wrist sideways</label><output id="o_wlr"></output><input type="range" id="wlr" min="-40" max="40" step="1" value="0"></div>
         <div class="f"><label for="exp">Pull the elbow apart</label><output id="o_exp"></output><input type="range" id="exp" min="0" max="1" step="0.02" value="0"></div>
-        <label class="chk"><input type="checkbox" id="ghost"> See through the top plate</label>
+        <label class="chk"><input type="checkbox" id="ghost"> See through the top strap</label>
         <label class="chk"><input type="checkbox" id="tags" checked> Show part numbers</label>
         <button type="button" id="home">Reset the view</button>
       </div>
@@ -72,7 +72,7 @@ button:hover{background:var(--ink);color:var(--sheet)}
       </div>
     </div>
   </div>
-  <p class="lede">How it works: the forearm swings on the pivot bolt between the two plates until it meets a rubber-sleeved stop bolt at 45° either way. The two bicep springs pull it back to the middle. The antenna spring at the wrist bends and twists in any direction, with a steel cable through it in case a stud breaks.</p>
+  <p class="lede">How it works: the forearm swings on one bolt between two steel straps. The two bicep springs pull it back to the middle, and a cord beside each spring goes taut at 45° to stop it folding further. The antenna spring at the wrist bends and twists in any direction, with a steel cable through it in case a stud breaks.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -80,12 +80,12 @@ button:hover{background:var(--ink);color:var(--sheet)}
 'use strict';
 const PARTS=[
  [1,'Upper arm','solid 2x3, standing on edge'],
- [2,'Elbow plates','1/2 in plywood, top and bottom, on thin shims'],
- [3,'Pivot bolt','1/2 × 4-1/2 in, clamped on a steel sleeve'],
- [4,'Stop bolts','3/8 in with rubber hose sleeves, at 45° each way'],
+ [2,'Elbow straps','1-1/2 × 3/16 in steel flat bar, one on top and one underneath'],
+ [3,'Pivot bolt','1/2 × 4 in, nylon washers, lock nut left just free'],
+ [4,'Limit cords','go taut at 45° each way, in place of stop bolts'],
  [5,'Spring bars','3/4 × 1-1/2 hardwood, screwed and glued across the top'],
  [6,'Bicep springs','extension springs on eye bolts, one each side'],
- [7,'Forearm','solid 2x3 laid flat, plywood pads at the pivot end'],
+ [7,'Forearm','solid 2x3 laid flat, 3/8 in plywood pads at the pivot end'],
  [8,'Antenna spring','3/8-24 studs, safety cable through the middle'],
  [9,'Sword carrier','2x2, about 14 in'],
  [10,'U-bolts','two, over rubber pads'],
@@ -139,31 +139,28 @@ const circ=(x,y,r)=>{const p=new THREE.Path();p.absarc(x,y,r,0,Math.PI*2,true);r
 const fl=sh(new THREE.Mesh(new THREE.PlaneGeometry(400,400),M.floor));fl.rotation.x=-Math.PI/2;fl.position.y=-14;fl.castShadow=false;scene.add(fl);
 
 /* upper arm (fixed) */
-const PY=1.315,SY=1.625;                                // plate inner face height, spring height
+const PY=1.25,SY=1.625;                                // plate inner face height, spring height
 const upper=new THREE.Group();scene.add(upper);
 upper.add(box(14.75,2.5,1.5,M.pine,-9.625,0,0),box(1.5,.75,11,M.oak,-6.5,SY,0));
-function plateMesh(mat,yTop){const s=new THREE.Shape();
-  [[-5.6,-1],[-2.9,-1],[-.7,-3.8],[1.5,-3.8],[2.2,-3.1],[2.2,3.1],[1.5,3.8],[-.7,3.8],[-2.9,1],[-5.6,1]].forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.closePath();
-  s.holes.push(circ(0,0,.27),circ(.53,3,.2),circ(.53,-3,.2),circ(-3.2,0,.2),circ(-4.8,0,.2));
-  const m=sh(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1,curveSegments:24}),mat));
+M.strap=M.steel.clone();M.strap.transparent=true;M.cord=new THREE.MeshStandardMaterial({color:0xc2491b,roughness:.9});
+function plateMesh(mat,yTop){const s=new THREE.Shape();s.moveTo(-5.6,-.75);s.lineTo(0,-.75);s.absarc(0,0,.75,-Math.PI/2,Math.PI/2,false);s.lineTo(-5.6,.75);s.closePath();
+  s.holes.push(circ(0,0,.27),circ(-3.2,0,.2),circ(-4.8,0,.2));
+  const m=sh(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.19,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:1,curveSegments:24}),mat));
   m.rotation.x=Math.PI/2;m.position.y=yTop;return m;}
 const pTop=new THREE.Group(),pBot=new THREE.Group();scene.add(pTop,pBot);
-pTop.add(plateMesh(M.ply,PY+.5),box(3.2,.065,1.5,M.dark,-4,1.2825,0));pBot.add(plateMesh(M.plyB,-PY),box(3.2,.065,1.5,M.dark,-4,-1.2825,0));
+pTop.add(plateMesh(M.strap,PY+.19));pBot.add(plateMesh(M.steel,-PY));
 const hexY=(r,h,mat,x,y0,z)=>cylY(r,h,mat,x,y0,z,6);
-const boltsUp=new THREE.Group(),nutsDn=new THREE.Group(),pivot=new THREE.Group(),pivNut=new THREE.Group(),stopB=new THREE.Group(),stopN=new THREE.Group();
-scene.add(boltsUp,nutsDn,pivot,pivNut,stopB,stopN);
-for(const [x,z] of [[-3.2,0],[-4.8,0]]){boltsUp.add(cylY(.19,4,M.steel,x,-2,z),hexY(.3,.22,M.steel,x,PY+.5,z));nutsDn.add(hexY(.3,.26,M.steel,x,-PY-.76,z));}
-pivot.add(cylY(.25,4.6,M.steel,0,-2.4,0),hexY(.44,.32,M.steel,0,PY+.56,0),cylY(.62,.06,M.steel,0,PY+.5,0));
-pivNut.add(hexY(.44,.42,M.steel,0,-PY-.98,0),cylY(.62,.06,M.steel,0,-PY-.56,0));
-const sleeve=cylY(.32,2*PY,M.dark,0,-PY,0);scene.add(sleeve);
-const wTop=cylY(.7,.065,M.nylon,0,1.25,0),wBot=cylY(.7,.065,M.nylon,0,-1.315,0);scene.add(wTop,wBot);
-const stopsR=new THREE.Group();scene.add(stopsR);
-for(const z of [3,-3]){stopB.add(cylY(.19,4.2,M.steel,.53,-2.1,z),hexY(.3,.22,M.steel,.53,PY+.5,z));stopN.add(hexY(.3,.26,M.steel,.53,-PY-.76,z));stopsR.add(cylY(.5,2*PY-.02,M.rubber,.53,-PY+.01,z));}
+const boltsUp=new THREE.Group(),nutsDn=new THREE.Group(),pivot=new THREE.Group(),pivNut=new THREE.Group();
+scene.add(boltsUp,nutsDn,pivot,pivNut);
+for(const x of [-3.2,-4.8]){boltsUp.add(cylY(.19,3.5,M.steel,x,-1.75,0),hexY(.3,.22,M.steel,x,PY+.19,0));nutsDn.add(hexY(.3,.26,M.steel,x,-PY-.45,0));}
+pivot.add(cylY(.25,4,M.steel,0,-2.15,0),hexY(.44,.32,M.steel,0,PY+.25,0),cylY(.62,.06,M.steel,0,PY+.19,0));
+pivNut.add(hexY(.44,.42,M.steel,0,-PY-.67,0),cylY(.62,.06,M.steel,0,-PY-.25,0));
+const wTop=cylY(.7,.125,M.nylon,0,1.125,0),wBot=cylY(.7,.125,M.nylon,0,-1.25,0);scene.add(wTop,wBot);
 
 /* forearm (turns about the pivot) */
 const fore=new THREE.Group();scene.add(fore);
 fore.add(box(14.2,1.5,2.5,M.pine,7.1,0,0),cylY(1.25,1.5,M.pine,0,-.75,0,48));
-for(const y0 of [.75,-1.25])fore.add(cylY(1.25,.5,M.plyB,0,y0,0,48),box(4,.5,2.5,M.plyB,2,y0+.25,0));
+for(const y0 of [.75,-1.125])fore.add(cylY(1.25,.375,M.plyB,0,y0,0,48),box(4,.375,2.5,M.plyB,2,y0+.1875,0));
 fore.add(box(1.5,.5,2.5,M.oak,6,1,0),box(1.5,.75,11,M.oak,6,SY,0));
 fore.add(cylX(1,.09,M.steel,14.2,0,0),cylX(.19,.5,M.steel,14.2,0,0));
 const eye=(g,x,z,d)=>{const t=sh(new THREE.Mesh(new THREE.TorusGeometry(.26,.07,10,24),M.steel));t.position.set(x,SY,z);g.add(t,cylX(.07,.5,M.steel,d<0?x-.75:x+.25,SY,z));};
@@ -175,6 +172,9 @@ function coil(pathFn,turns,R,r,hook){const pts=[],n=turns*14;
     pts.push(p.clone().addScaledVector(u,Math.cos(a)*R*k).addScaledVector(v,Math.sin(a)*R*k));}
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n*2,r,7,false);}
 const sprL=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.spring)),sprR=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.spring));scene.add(sprL,sprR);
+const cordL=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.cord)),cordR=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.cord));scene.add(cordL,cordR);
+const CA=z=>new THREE.Vector3(-6.5,SY-.45,z),CB=(z,a)=>new THREE.Vector3(6,SY-.45,z).applyAxisAngle(new THREE.Vector3(0,1,0),a);
+const CLEN=CA(4.2).distanceTo(CB(4.2,45*Math.PI/180));
 const ant=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.spring)),cable=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.dark));fore.add(ant,cable);
 const UP=new THREE.Vector3(0,1,0);
 function straight(a,b){const d=b.clone().sub(a),ax=d.clone().normalize(),u=new THREE.Vector3().crossVectors(ax,UP).normalize(),v=new THREE.Vector3().crossVectors(ax,u);
@@ -195,8 +195,8 @@ for(const x of [4,9.5]){const u=sh(new THREE.Mesh(new THREE.TorusGeometry(.69,.1
 
 /* labels */
 const W3=(g,x,y,z)=>g.localToWorld(new THREE.Vector3(x,y,z));
-const tagPts=[[1,()=>new THREE.Vector3(-12,1.3,0)],[2,()=>new THREE.Vector3(-1.2,PY+.52+pTop.position.y,-2.6)],[3,()=>new THREE.Vector3(0,PY+.9+pivot.position.y,0)],
- [4,()=>new THREE.Vector3(.53,PY+.75+stopB.position.y,3)],[5,()=>new THREE.Vector3(-6.5,2.05,-3.4)],[6,()=>sprL.userData.mid||new THREE.Vector3()],[7,()=>W3(fore,10,.8,0)],
+const tagPts=[[1,()=>new THREE.Vector3(-12,1.3,0)],[2,()=>new THREE.Vector3(-2,PY+.25+pTop.position.y,0)],[3,()=>new THREE.Vector3(0,PY+.65+pivot.position.y,0)],
+ [4,()=>cordR.userData.mid||new THREE.Vector3()],[5,()=>new THREE.Vector3(-6.5,2.05,-3.4)],[6,()=>sprL.userData.mid||new THREE.Vector3()],[7,()=>W3(fore,10,.8,0)],
  [8,()=>W3(fore,16,1.3,0)],[9,()=>W3(car,7,-.2,.8)],[10,()=>W3(car,4,HY+.85,0)],[11,()=>W3(car,24,HY+.3,0)]];
 const tags=tagPts.map(([n])=>{const d=document.createElement('div');d.className='tag';d.textContent=n;stage.appendChild(d);return d;});
 
@@ -206,7 +206,9 @@ function apply(){
   $('o_elb').textContent=a+'°';$('o_wud').textContent=ud+'°';$('o_wlr').textContent=lr+'°';$('o_exp').textContent=Math.round(e*100)+'%';
   fore.rotation.y=-a*D;fore.updateMatrixWorld(true);
   pTop.position.y=3*e;pBot.position.y=-3*e;pivot.position.y=8*e;pivNut.position.y=-6.5*e;boltsUp.position.y=6.5*e;nutsDn.position.y=-5*e;
-  stopB.position.y=7*e;stopN.position.y=-5*e;wTop.position.y=1.25+.0325+1.3*e;wBot.position.y=-1.315+.0325-1.3*e;
+  wTop.position.y=1.125+.0625+1.3*e;wBot.position.y=-1.25+.0625-1.3*e;
+  [[cordL,4.2],[cordR,-4.2]].forEach(([m,z])=>{const A=CA(z),B=CB(z,-a*D),L=A.distanceTo(B),sag=Math.sqrt(Math.max(0,.375*L*(CLEN-L))),mid=A.clone().lerp(B,.5);mid.y-=1.2*sag;
+    m.geometry.dispose();m.geometry=new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A,mid,B),24,.07,6,false);m.userData.mid=A.clone().lerp(B,.5).add(new THREE.Vector3(0,-sag,0));});
   // bicep springs
   [[sprL,5],[sprR,-5]].forEach(([m,z])=>{const A=new THREE.Vector3(-5.2,SY,z),B=W3(fore,4.7,SY,z);m.geometry.dispose();m.geometry=coil(straight(A,B),26,.3,.055,.07);m.userData.mid=A.clone().lerp(B,.5).add(new THREE.Vector3(0,.5,0));});
   // antenna spring: bent centre line from the forearm end to the carrier
@@ -217,7 +219,7 @@ function apply(){
   ant.geometry.dispose();ant.geometry=coil(path,9,.72,.11,.001);
   cable.geometry.dispose();cable.geometry=new THREE.TubeGeometry(bez,16,.06,6,false);
   car.position.copy(P2);car.rotation.set(0,-lr*D,ud*D,'YZX');
-  M.ply.opacity=$('ghost').checked?.22:1;M.ply.depthWrite=!$('ghost').checked;
+  M.strap.opacity=$('ghost').checked?.22:1;M.strap.depthWrite=!$('ghost').checked;
   for(const t of tags)t.style.display=$('tags').checked?'':'none';
   ask();}
 for(const id of ['elb','wud','wlr','exp','ghost','tags'])$(id).addEventListener('input',apply);
