@@ -200,13 +200,16 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowra
 'use strict';
 const $=id=>document.getElementById(id);
 const d2r=Math.PI/180,r2d=180/Math.PI;
-const DEF={guard:'pflug',gam:50,rMode:'sprung',rSet:0,rPos:8.5,rr:3.5,rk:30,rLim:45,rAx:1.05,rDef:0,stock:'4x4',H:50,s0:4,alpha:-30,Lu:15,Lf:15,Lc:14,
+const DEF={guard:'pflug',gam:50,rMode:'sprung',rSet:0,rPos:8.5,rr:3.5,rk:30,rLim:45,rAx:1.05,rDef:0,stock:'box',H:50,s0:4,alpha:-30,Lu:15,Lf:15,Lc:14,
   sword:'feder',sLen:52,sHandle:13,sWt:3.3,sCog:3,g0:1,strike:18,hit:60,
   eMode:'pair',eBend:20,ea:7.5,eb:7.5,eh:3.5,ek:60,eL0:6,eFi:4,ex0:1.5,eMax:5,eLim:45,eDef:0,
   wMode:'pair',wa:4,wb:4,wh:3.5,wk:40,wL0:4,wFi:4,wx0:0.5,wMax:4,wLim:45,wDef:0,
-  jVar:'A',jBolt:0.5,jPt:0.75,jPl:12,jPw:10,jE:2.25,jRs:3,jExp:0.6,
+  jVar:'B',jBolt:0.375,jPt:0.5,jPl:12.5,jPw:8,jE:2.25,jRs:2.5,jExp:0.6,
   shR:4,shPin:0.375,shSpan:45,shStep:15};
 let P={...DEF};
+const STOCK={box:{name:'Box beam, two 1x3s',w:2.5,t:2.25,rho:.09},'2x3':{name:'2x3',w:2.5,t:1.5,rho:.075},'2x2':{name:'2x2',w:1.5,t:1.5,rho:.046},
+  alu:{name:'1 1/4 in aluminium tube',w:1.25,t:1.25,rho:.055,metal:1},'2x4':{name:'2x4',w:3.5,t:1.5,rho:.108},'4x4':{name:'4x4',w:3.5,t:3.5,rho:.22}};
+const SK=()=>STOCK[P.stock]||STOCK.box;
 const GUARDS={pflug:{alpha:-30,gam:50,rSet:0},langort:{alpha:0,gam:0,rSet:0},ochs:{alpha:45,gam:-60,rSet:90},alber:{alpha:-15,gam:-25,rSet:0}};
 const SWORDS={feder:{sLen:52,sHandle:13,sWt:3.3,sCog:3},messer:{sLen:44,sHandle:11,sWt:3.0,sCog:4}};
 
@@ -222,7 +225,7 @@ const springCtl=p=>[
 const GROUPS={
  ctlArm:[
   ['Pose',[['guard','Guard',[['pflug','Pflug'],['langort','Langort'],['ochs','Ochs'],['alber','Alber'],['custom','Custom']]],['gam','Blade angle above the forearm',-90,90,5,'°'],['rSet','Roll set position',-90,90,15,'°'],['alpha','Shoulder pin position',-45,45,15,'°'],['eDef','Push the elbow sideways',0,45,1,'°'],['wDef','Push the wrist down',0,45,1,'°'],['rDef','Twist the forearm',-45,45,1,'°']]],
-  ['Geometry',[['stock','Arm stock',[['2x4','2x4 laid flat (handoff)'],['4x4','4x4 or two 2x4s glued']]],
+  ['Geometry',[['stock','Arm stock',[['box','Box beam: two 1x3s on spacer blocks, 1.1 lb/ft'],['2x3','2x3 laid flat, 0.9 lb/ft'],['2x2','2x2, 0.55 lb/ft'],['alu','Aluminium tube 1 1/4 sq, 1/8 wall, 0.65 lb/ft'],['2x4','2x4 laid flat, 1.3 lb/ft'],['4x4','4x4, 2.6 lb/ft']]],
     ['H','Shoulder pivot above floor',30,72,1,'in'],['s0','Pivot out from wall',2,10,.5,'in'],
     ['Lu','Upper arm, pivot to pivot',8,24,.5,'in'],['Lf','Forearm, pivot to pivot',8,24,.5,'in'],['Lc','Sword carrier',8,20,.5,'in']]],
   ['Sword and hit',[['sword','Sword',[['feder','Longsword feder (typical)'],['messer','Kriegsmesser (typical)'],['custom','Custom']]],
@@ -349,7 +352,7 @@ const tile=(label,val,sub,lvl)=>`<div class="tile ${lvl||''}"><small>${label}</s
 
 /* ---------- arm views ---------- */
 function armViews(K,R){
-  const tA=P.stock==='4x4'?3.5:1.5,FS=1.55,SW=.14;
+  const tA=SK().t,wS=SK().w,FS=1.55,SW=.14;
   const sd=p=>[p[0],-p[2]],tp=p=>[p[0],p[1]];
   const all=[K,R].flatMap(k=>[k.S,k.E,k.W,k.tip,k.Cend,...k.eSpr.flatMap(s=>[s.A,s.B]),...k.wSpr.flatMap(s=>[s.A,s.B])]);
   const xmax=Math.max(...all.map(p=>p[0]))+9,x0=-6;
@@ -366,11 +369,11 @@ function armViews(K,R){
     // mount
     const S=pr(K.S);
     s+=isSide?`<rect class="plate" stroke-width="${SW}" x="0" y="${r2(S[1]-P.shR*Math.sin(P.shSpan*d2r)-1.5)}" width="${r2(P.s0+P.shR+1.2)}" height="${r2(2*P.shR*Math.sin(P.shSpan*d2r)+3)}" opacity=".45"/>`
-            :`<rect class="plate" stroke-width="${SW}" x="0" y="${-(tA===3.5?3.5:3.5)/2-P.jPt}" width="${r2(P.s0+P.shR+1.2)}" height="${3.5+2*P.jPt}" opacity=".45"/>`;
+            :`<rect class="plate" stroke-width="${SW}" x="0" y="${-wS/2-P.jPt}" width="${r2(P.s0+P.shR+1.2)}" height="${wS+2*P.jPt}" opacity=".45"/>`;
     // rest ghost
     if(P.eDef||P.wDef||P.rDef)s+=`<polyline class="ghost" stroke-width=".18" points="${[R.S,R.E,R.W,R.tip].map(p=>pp(pr(p))).join(' ')}"/>`;
     // members
-    const wA=isSide?tA:3.5;
+    const wA=isSide?tA:wS;
     s+=bar(pr(K.S),pr(K.E),wA,'wood',SW)+bar(pr(K.E),pr(K.W),wA,'wood',SW)+bar(pr(K.W),pr(K.Cend),1.5,'wood',SW);
     if(P.rMode!=='none'){const base=add(K.Rj,K.f,.6),tipL=add(base,K.n2,P.rr);
       s+=bar(pr(add(K.Rj,K.f,-.6)),pr(base),wA+.8,'steel',SW)+`<path class="ln" stroke-width=".45" d="M${pp(pr(base))}L${pp(pr(tipL))}"/>`;
@@ -452,7 +455,7 @@ function jointSection(){
     C:'C. Each segment carries its own pair of plates and the pivot passes only through plates and a spacer. The wood is held by bolts set well back from its end, so the pivot cannot split it.'}[v];
 }
 function jointFace(K){
-  const w=3.5,D=P.jBolt,th0=K.EJ.th0,lim=K.EJ.lim,e=P.jE,ov=P.jPl/2,fixed=P.jPl-ov,hw=P.jPw/2,rs=P.jRs,pad=.5,FS=.42,SW=.045,Lt=8.5;
+  const w=SK().w,D=P.jBolt,th0=K.EJ.th0,lim=K.EJ.lim,e=P.jE,ov=P.jPl/2,fixed=P.jPl-ov,hw=P.jPw/2,rs=P.jRs,pad=.5,FS=.42,SW=.045,Lt=8.5;
   const pt=(t,r,o=0)=>[e+r*Math.cos(t)-o*Math.sin(t),-(r*Math.sin(t)+o*Math.cos(t))];
   const stops=P.eMode==='stop'?[[th0,1,'rest stop'],[th0-lim,-1,'limit stop']]:[[lim,1,'limit stop'],[-lim,-1,'limit stop']];
   const sp=stops.map(([t,sg,nm])=>({p:pt(t,rs,sg*(w/2+pad)),nm}));
@@ -480,11 +483,11 @@ function jointFace(K){
 /* ---------- roll joint ---------- */
 function rollDraw(K){
   if(P.rMode==='none'){$('rsec').innerHTML='<p class="hint">No roll joint in this design. Turn it on under Forearm roll in the first section.</p>';return;}
-  const tS=P.stock==='4x4'?3.5:1.5,od=P.rAx,bl=Math.max(2,P.Lf-P.rPos-P.jE),FS=.42,SW=.045,x1=.5+bl,rr=P.rr,cx=x1+rr+7.5,rho=K.rho,lim=P.rLim*d2r;
+  const tE=SK().t,tS=tE<P.rAx+1?3.5:tE,od=P.rAx,bl=Math.max(2,P.Lf-P.rPos-P.jE),FS=.42,SW=.045,x1=.5+bl,rr=P.rr,cx=x1+rr+7.5,rho=K.rho,lim=P.rLim*d2r;
   const R=(c,x,y,w,h,o='')=>`<rect class="${c}" stroke-width="${SW}" x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" ${o}/>`;
   const top=Math.max(rr+1.6,tS/2+1.6),bot=Math.max(tS/2+3,rr*.3+3);
   let s=`<svg class="big" viewBox="-7.5 ${-top-.6} ${r2(cx+rr+4+7.5)} ${r2(top+bot+.6)}" role="img" aria-label="Section along the forearm roll joint, and an end view of its return springs">`;
-  s+=R('wood',-7,-tS/2,7,tS)+R('steel',.4,-od/2,bl+.9,od)+R('steel',0,-1.7,.4,3.4)+R('nylon',.4,-od/2-.5,.1,od+1);
+  s+=R('wood',-7,-tE/2,7,tE)+(tE<tS?R('wood',-2.5,-tS/2,2.5,tS):'')+R('steel',.4,-od/2,bl+.9,od)+R('steel',0,-1.7,.4,3.4)+R('nylon',.4,-od/2-.5,.1,od+1);
   s+=R('wood',.5,-tS/2,bl,tS/2-od/2)+R('wood',.5,od/2,bl,tS/2-od/2)+R('nylon',x1,-od/2-.5,.1,od+1)+R('steel',x1+.1,-od/2-.2,.7,od+.4,'rx=".1"');
   s+=R('plate',.9,-rr-.4,1.5,Math.max(.4,rr+.4-tS/2))+R('inkf',.5+bl*.65-.12,-tS/2-.3,.24,tS+.6);
   s+=`<path class="cl" stroke-width=".03" stroke-dasharray=".3 .1 .08 .1" d="M-7.3,0H${r2(x1+1.6)}"/>`;
@@ -504,7 +507,7 @@ function rollDraw(K){
 
 /* ---------- shoulder ---------- */
 function shoulder(K){
-  const R=P.shR,pin=P.shPin,tA=P.stock==='4x4'?3.5:1.5,FS=.42,SW=.045,hz=Math.max(R*Math.sin(P.shSpan*d2r)+1.3,2.6);
+  const R=P.shR,pin=P.shPin,tA=SK().t,FS=.42,SW=.045,hz=Math.max(R*Math.sin(P.shSpan*d2r)+1.3,2.6);
   const angs=[];for(let a=-Math.floor(P.shSpan/P.shStep+1e-9)*P.shStep;a<=P.shSpan+1e-9;a+=P.shStep)angs.push(a);
   const x0=-6.3,x1=Math.max(R+3.4,11.5),yh=Math.max(hz+1.4,7.2);
   let s=`<svg class="big" viewBox="${x0} ${-yh} ${x1-x0} ${2*yh}" role="img" aria-label="Shoulder plate with pivot hole and an arc of pin holes for guard positions">`;
@@ -548,7 +551,7 @@ function render(){
     +tile('Stretch at the stop',fx(wLimSt,2)+' in',`safe ${P.wMax} in`,lv(wLimSt<=P.wMax,wLimSt<=P.wMax*1.15))
     +tile('Chain or turnbuckle',K.WJ.link>=0?fx(K.WJ.link,2)+' in':'none fits',`anchors ${fx(K.WJ.Lrest,2)} in apart`,lv(K.WJ.link>=0));
   // roll
-  const rollOn=P.rMode!=='none',spr=P.rMode==='sprung',bl=P.Lf-P.rPos-P.jE,twist=P.hit*K.leverR/K.Kr*r2d,tS=P.stock==='4x4'?3.5:1.5;
+  const rollOn=P.rMode!=='none',spr=P.rMode==='sprung',bl=P.Lf-P.rPos-P.jE,twist=P.hit*K.leverR/K.Kr*r2d,tS=SK().t,thin=tS<P.rAx+1;
   $('tRoll').innerHTML=!rollOn?tile('Roll joint','none','forearm is one piece'):
     tile('Rolled now',fx(K.rho*r2d,0)+'°',P.rMode==='lock'?'locked':'set '+P.rSet+'°')
     +(spr?tile('Sword weight twists it',fx(Math.abs(K.del*r2d),1)+'°','',lv(Math.abs(K.del*r2d)<5,Math.abs(K.del*r2d)<12))+tile('Roll stiffness',fx(K.Kr*d2r,1)+' in·lb/°',`2 springs on a ${P.rr} in lever`):'')
@@ -557,7 +560,7 @@ function render(){
     +tile('Bearing block',fx(bl,1)+' in','want 4 or more',lv(bl>=4,bl>=2.5));
   rollDraw(K);
   if(rollOn){
-    if(P.stock==='2x4')C.push(['bad','The roll joint needs a '+P.rAx+' in bore along the forearm, which a 1 1/2 in board cannot hold. Use 4x4 stock.']);
+    if(thin)C.push(['warn',`${SK().name} is too thin to bore for the ${P.rAx} in axle. Make the bearing block from a short 4x4 offcut and glue a 4x4 end block on the elbow half for the flange (drawn that way below); this adds about 1.5 lb.`]);
     if(P.rPos<P.eb+1||P.rPos>P.Lf-P.wa-1)C.push(['bad',`The roll joint must sit between the elbow spring anchor (${P.eb} in) and the wrist spring anchor (${fx(P.Lf-P.wa,1)} in from the elbow), with an inch to spare each side.`]);
     if(bl<4)C.push([bl>=2.5?'warn':'bad',`The bearing block is only ${fx(bl,1)} in long, so the forearm will rock on its axle. Lengthen the forearm or move the roll joint toward the elbow.`]);
     if(spr&&K.leverR<2)C.push(['warn','The blade is nearly in line with the forearm, so a hit has no lever to roll it. Supination only gives when the blade is angled off the forearm.']);
@@ -565,17 +568,18 @@ function render(){
     if(spr&&Math.abs(K.del*r2d)>=5)C.push(['warn',`The sword's weight alone rolls the forearm ${fx(Math.abs(K.del*r2d),0)}° off its set position.`]);
   }
   // whole arm
-  const rho=P.stock==='4x4'?.22:.108,parts=[[rho*P.Lu,add(K.S,K.u,P.Lu/2)],[rho*P.Lf,add(K.E,K.f,P.Lf/2)],[.05*P.Lc,add(K.W,K.c,P.Lc/2)],[1.5,K.E],[1.5,K.W],[P.sWt,K.cog]];
+  const rho=SK().rho,pw=2*P.jPl*P.jPw*P.jPt*(P.jPt<=.26?.283:.021)+1,rw=rollOn?(thin?3:1.5):0,wSt=rho*(P.Lu+P.Lf)+.046*P.Lc;
+  const parts=[[rho*P.Lu,add(K.S,K.u,P.Lu/2)],[rho*P.Lf,add(K.E,K.f,P.Lf/2)],[.046*P.Lc,add(K.W,K.c,P.Lc/2)],[pw,K.E],[pw,K.W],[rw,K.Rj],[P.sWt,K.cog]];
   const wt=parts.reduce((a,p)=>a+p[0],0),Ms=parts.reduce((a,p)=>a+p[0]*(p[1][0]-K.S[0]),0),leverS=dist(K.strikeP,K.S);
-  const pinStatic=Ms/P.shR,pinHit=P.hit*leverS/P.shR,bearLen=P.stock==='4x4'?3.5:3.5,bear=pinHit/(P.shPin*bearLen);
+  const pinStatic=Ms/P.shR,pinHit=P.hit*leverS/P.shR,bearLen=SK().w,bear=pinHit/(P.shPin*bearLen);
   $('tA').innerHTML=tile('Tip from the wall',fx(K.tip[0],0)+' in')+tile('Tip height',fx(K.tip[2],0)+' in')+tile('Cross height',fx(K.cross[2],0)+' in')
-    +tile('Arm and sword weight',fx(wt)+' lb','wood, joints, sword')+tile('Moment at the shoulder',fx(Ms,0)+' in·lb','static')
+    +tile('Moving weight',fx(wt)+' lb','everything past the shoulder')+tile('Arm sticks',fx(wSt)+' lb',SK().name)+tile('Elbow and wrist joints',fx(2*pw)+' lb',`plates ${fx(2*pw-2)} lb, bolts about 2 lb`,lv(2*pw<wSt+1,2*pw<2*wSt+2))+tile('Moment at the shoulder',fx(Ms,0)+' in·lb','static')
     +tile('Lever, strike point to shoulder',fx(leverS,0)+' in',`${fx(leverS/P.shR,0)}× the pin radius`);
   // joint
   jointSection();const J=jointFace(K);
   const stopLoad=Math.max(0,P.hit-Math.max(0,eA.atLim))*K.leverE/P.jRs,cA=P.jVar==='C';
   $('tJ').innerHTML=tile('Stop bolt load, design hit',eA.under!==null||eA.brk>=P.hit?'0 lb':fx(stopLoad,0)+' lb',eA.under!==null?'spring absorbs it':`lever ${fx(K.leverE,0)} in ÷ ${P.jRs} in`,lv(stopLoad<400,stopLoad<900))
-    +tile('Stop bolts inside the plate',fx(J.margin,2)+' in','edge margin, want 0.75',lv(J.margin>=.75,J.margin>=.4))
+    +tile('Stop bolts inside the plate',fx(J.margin,2)+' in','clear of the plate edge, want 0.4',lv(J.margin>=.4,J.margin>=.1))
     +tile('Swing clearance',fx(J.gap,2)+' in','forearm end to upper arm',lv(J.gap>=.12,J.gap>=0))
     +(cA?tile('Pivot in wood','none','plates carry it','ok'):tile('Wood beyond the pivot hole',fx(J.endD,1)+' × hole','want 4 × or more',lv(J.endD>=4,J.endD>=2.5)));
   // shoulder
@@ -597,11 +601,14 @@ function render(){
   if(wLimSt>P.wMax)C.push(['bad',`Wrist spring stretches ${fx(wLimSt,2)} in at the stop, past its ${P.wMax} in safe stretch.`]);
   if(K.WJ.link<0)C.push(['bad','Wrist spring is longer than the gap between its anchors.']);
   if(wA.over!==null)C.push(['bad',`Wrist spring loses its pull at ${fx(wA.over,0)}° of deflection.`]);
-  if(P.stock==='2x4')C.push(['warn','With flat 2x4s, the shoulder and wrist bolts run edgewise through 1 1/2 in of wood, leaving about 1/2 in of cover each side. Use 4x4 (or two 2x4s glued) so every pivot has full wood around it.']);
-  else C.push(['ok','Square stock gives every pivot and the shoulder pin full wood cover in both planes.']);
-  if(!cA&&J.endD<4)C.push([J.endD>=2.5?'warn':'bad',`Pivot hole sits ${fx(J.endD,1)} hole diameters from the rounded forearm end; side hits can split it out. Glue plywood cheeks on the forearm end, or use pivot type C.`]);
+  const cov=(SK().t-P.jBolt)/2;
+  if(SK().metal)C.push(['ok','Metal tube: pivots need no wood cover. Sleeve each bolt hole so the tube wall is not crushed.']);
+  else if(cov<.75)C.push(['warn',`With ${SK().name} laid flat, the shoulder and wrist bolts run edgewise through ${frac(SK().t)} in of wood, leaving ${fx(cov,2)} in of cover each side. Glue a block on at those two joints, or use the box beam.`]);
+  else C.push(['ok','The stock is deep enough to give every pivot and the shoulder pin full wood cover in both planes.']);
+  if(2*pw>=wSt+1)C.push(['warn',`The joint plates and bolts weigh ${fx(2*pw)} lb, more than the arm sticks (${fx(wSt)} lb). Smaller or thinner plates save more than thinner lumber.`]);
+  if(!cA&&!SK().metal&&J.endD<4)C.push([J.endD>=2.5?'warn':'bad',`Pivot hole sits ${fx(J.endD,1)} hole diameters from the rounded forearm end; side hits can split it out. Glue plywood cheeks on the forearm end, or use pivot type C.`]);
   if(P.jVar==='A')C.push(['warn','Pivot type A leaves the nut only snug. Type B clamps a sleeve instead, which stays tight and stiffens the fork.']);
-  if(J.margin<.75)C.push([J.margin>=.4?'warn':'bad','A stop bolt sits too close to the plate edge. Widen or lengthen the plate, or bring the stops in.']);
+  if(J.margin<.4)C.push([J.margin>=.1?'warn':'bad','A stop bolt sits too close to the plate edge. Widen or lengthen the plate, or bring the stops in.']);
   if(J.gap<.12)C.push(['bad','The rounded forearm end rubs the upper arm. Move the pivot further past the upper arm end.']);
   if(eA.under===null&&eA.brk<P.hit)C.push([stopLoad<400?'ok':stopLoad<900?'warn':'bad',`A ${P.hit} lb hit bottoms the elbow and puts about ${fx(stopLoad,0)} lb on the limit stop. Stops further from the pivot, or a stiffer spring, cut that.`]);
   if(Sh.web<1.5*P.shPin)C.push(['warn','Shoulder pin holes are close together. Use a larger arc radius or wider spacing.']);
@@ -610,8 +617,8 @@ function render(){
   const ord={bad:0,warn:1,ok:2};C.sort((a,b)=>ord[a[0]]-ord[b[0]]);
   $('checks').innerHTML=C.map(c=>`<li><span class="pill ${c[0]}">${c[0]==='bad'?'Fix':c[0]==='warn'?'Watch':'OK'}</span><span class="txt">${c[1]}</span></li>`).join('');
   // parts
-  const sec=P.stock==='4x4'?'4x4':'2x4',b=P.jBolt===.375?'3/8':P.jBolt===.5?'1/2':'5/8',nS=K.EJ.sides.length+K.WJ.sides.length;
-  const cut=[['Upper arm',sec,frac(P.Lu+1.75-P.jE),1],...(rollOn?[['Forearm, elbow half',sec,frac(P.rPos+1.35),1],['Forearm bearing block',sec,frac(Math.max(0,bl)),1],['Roll lever','2x2',frac(P.rr+2),1],...(spr?[['Fixed spring bar','2x2',frac(2*P.rr+6),1]]:[])]:[['Forearm',sec,frac(P.Lf+1.75-P.jE),1]]),['Sword carrier','2x2',frac(P.Lc+1.75),1],
+  const sec=SK().name,hw2=SK().w/2,b=P.jBolt===.375?'3/8':P.jBolt===.5?'1/2':'5/8',nS=K.EJ.sides.length+K.WJ.sides.length;
+  const cut=[['Upper arm',sec,frac(P.Lu+hw2-P.jE),1],...(rollOn?[['Forearm, elbow half',sec,frac(P.rPos+hw2-.4),1],['Forearm bearing block',thin?'4x4':sec,frac(Math.max(0,bl)),1],['Roll lever','2x2',frac(P.rr+2),1],...(spr?[['Fixed spring bar','2x2',frac(2*P.rr+6),1]]:[])]:[['Forearm',sec,frac(P.Lf+hw2-P.jE),1]]),['Sword carrier','2x2',frac(P.Lc+1.75),1],
     ['Elbow plates',`${frac(P.jPt)} ply or steel`,`${frac(P.jPl)} × ${frac(P.jPw)}`,2],['Wrist plates',`${frac(P.jPt)} ply or steel`,`${frac(P.jPl)} × ${frac(P.jPw)}`,2],
     ['Shoulder plates',`${frac(P.jPt)} ply or steel`,`${frac(Sh.plateL)} × ${frac(Sh.plateH)}`,2]];
   const hwl=[[`Pivot bolts ${b} in, with nyloc nuts`,3],[`Fender washers ${b} in`,6],[`Nylon washers ${b} in`,6],
