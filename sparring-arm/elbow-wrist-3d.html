@@ -79,13 +79,13 @@ button:hover{background:var(--ink);color:var(--sheet)}
 <script>
 'use strict';
 const PARTS=[
- [1,'Upper arm','box beam: two 1x3s with filler blocks'],
+ [1,'Upper arm','solid 2x3, standing on edge'],
  [2,'Elbow plates','1/2 in plywood, top and bottom, on thin shims'],
  [3,'Pivot bolt','1/2 × 4-1/2 in, clamped on a steel sleeve'],
  [4,'Stop bolts','3/8 in with rubber hose sleeves, at 45° each way'],
- [5,'Spring bars','3/4 × 1-1/2 hardwood through the gap in each beam'],
+ [5,'Spring bars','3/4 × 1-1/2 hardwood, screwed and glued across the top'],
  [6,'Bicep springs','extension springs on eye bolts, one each side'],
- [7,'Forearm','box beam, rounded at the pivot end'],
+ [7,'Forearm','solid 2x3 laid flat, plywood pads at the pivot end'],
  [8,'Antenna spring','3/8-24 studs, safety cable through the middle'],
  [9,'Sword carrier','2x2, about 14 in'],
  [10,'U-bolts','two, over rubber pads'],
@@ -139,34 +139,35 @@ const circ=(x,y,r)=>{const p=new THREE.Path();p.absarc(x,y,r,0,Math.PI*2,true);r
 const fl=sh(new THREE.Mesh(new THREE.PlaneGeometry(400,400),M.floor));fl.rotation.x=-Math.PI/2;fl.position.y=-14;fl.castShadow=false;scene.add(fl);
 
 /* upper arm (fixed) */
-const T=.75,W=2.5,G=.375,PY=1.19;                      // board thickness, width, half gap, plate face height
-const beam=(g,x0,x1)=>{const L=x1-x0,c=(x0+x1)/2;g.add(box(L,T,W,M.pine,c,G+T/2,0),box(L,T,W,M.pine,c,-G-T/2,0));};
-const upper=new THREE.Group();scene.add(upper);beam(upper,-17,-2.25);
-upper.add(box(2.75,2*G,W,M.pine,-3.625,0,0),box(2,2*G,W,M.pine,-16,0,0),box(1.5,2*G,11,M.oak,-6,0,0));
+const PY=1.315,SY=1.625;                                // plate inner face height, spring height
+const upper=new THREE.Group();scene.add(upper);
+upper.add(box(14.75,2.5,1.5,M.pine,-9.625,0,0),box(1.5,.75,11,M.oak,-6.5,SY,0));
 function plateMesh(mat,yTop){const s=new THREE.Shape();
-  [[-5.6,-1.5],[-2.6,-1.5],[-.7,-3.8],[1.5,-3.8],[2.2,-3.1],[2.2,3.1],[1.5,3.8],[-.7,3.8],[-2.6,1.5],[-5.6,1.5]].forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.closePath();
-  s.holes.push(circ(0,0,.27),circ(.53,3,.2),circ(.53,-3,.2),circ(-3,.6,.2),circ(-4.6,-.6,.2));
+  [[-5.6,-1],[-2.9,-1],[-.7,-3.8],[1.5,-3.8],[2.2,-3.1],[2.2,3.1],[1.5,3.8],[-.7,3.8],[-2.9,1],[-5.6,1]].forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.closePath();
+  s.holes.push(circ(0,0,.27),circ(.53,3,.2),circ(.53,-3,.2),circ(-3.2,0,.2),circ(-4.8,0,.2));
   const m=sh(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1,curveSegments:24}),mat));
   m.rotation.x=Math.PI/2;m.position.y=yTop;return m;}
 const pTop=new THREE.Group(),pBot=new THREE.Group();scene.add(pTop,pBot);
-pTop.add(plateMesh(M.ply,PY+.5),box(3.2,.065,W,M.dark,-4,1.157,0));pBot.add(plateMesh(M.plyB,-PY),box(3.2,.065,W,M.dark,-4,-1.157,0));
+pTop.add(plateMesh(M.ply,PY+.5),box(3.2,.065,1.5,M.dark,-4,1.2825,0));pBot.add(plateMesh(M.plyB,-PY),box(3.2,.065,1.5,M.dark,-4,-1.2825,0));
 const hexY=(r,h,mat,x,y0,z)=>cylY(r,h,mat,x,y0,z,6);
 const boltsUp=new THREE.Group(),nutsDn=new THREE.Group(),pivot=new THREE.Group(),pivNut=new THREE.Group(),stopB=new THREE.Group(),stopN=new THREE.Group();
 scene.add(boltsUp,nutsDn,pivot,pivNut,stopB,stopN);
-for(const [x,z] of [[-3,.6],[-4.6,-.6]]){boltsUp.add(cylY(.19,3.6,M.steel,x,-1.8,z),hexY(.3,.22,M.steel,x,PY+.5,z));nutsDn.add(hexY(.3,.26,M.steel,x,-PY-.76,z));}
-pivot.add(cylY(.25,4.3,M.steel,0,-2.2,0),hexY(.44,.32,M.steel,0,PY+.56,0),cylY(.62,.06,M.steel,0,PY+.5,0));
+for(const [x,z] of [[-3.2,0],[-4.8,0]]){boltsUp.add(cylY(.19,4,M.steel,x,-2,z),hexY(.3,.22,M.steel,x,PY+.5,z));nutsDn.add(hexY(.3,.26,M.steel,x,-PY-.76,z));}
+pivot.add(cylY(.25,4.6,M.steel,0,-2.4,0),hexY(.44,.32,M.steel,0,PY+.56,0),cylY(.62,.06,M.steel,0,PY+.5,0));
 pivNut.add(hexY(.44,.42,M.steel,0,-PY-.98,0),cylY(.62,.06,M.steel,0,-PY-.56,0));
 const sleeve=cylY(.32,2*PY,M.dark,0,-PY,0);scene.add(sleeve);
-const wTop=cylY(.7,.065,M.nylon,0,1.125,0),wBot=cylY(.7,.065,M.nylon,0,-1.19,0);scene.add(wTop,wBot);
+const wTop=cylY(.7,.065,M.nylon,0,1.25,0),wBot=cylY(.7,.065,M.nylon,0,-1.315,0);scene.add(wTop,wBot);
 const stopsR=new THREE.Group();scene.add(stopsR);
-for(const z of [3,-3]){stopB.add(cylY(.19,3.9,M.steel,.53,-1.95,z),hexY(.3,.22,M.steel,.53,PY+.5,z));stopN.add(hexY(.3,.26,M.steel,.53,-PY-.76,z));stopsR.add(cylY(.5,2*PY-.02,M.rubber,.53,-PY+.01,z));}
+for(const z of [3,-3]){stopB.add(cylY(.19,4.2,M.steel,.53,-2.1,z),hexY(.3,.22,M.steel,.53,PY+.5,z));stopN.add(hexY(.3,.26,M.steel,.53,-PY-.76,z));stopsR.add(cylY(.5,2*PY-.02,M.rubber,.53,-PY+.01,z));}
 
 /* forearm (turns about the pivot) */
-const fore=new THREE.Group();scene.add(fore);beam(fore,0,14.2);
-fore.add(cylY(1.25,2.25,M.pine,0,-1.125,0,48),box(4.5,2*G,W,M.pine,2.25,0,0),box(3.2,2*G,W,M.pine,12.6,0,0),box(1.5,2*G,11,M.oak,6,0,0));
+const fore=new THREE.Group();scene.add(fore);
+fore.add(box(14.2,1.5,2.5,M.pine,7.1,0,0),cylY(1.25,1.5,M.pine,0,-.75,0,48));
+for(const y0 of [.75,-1.25])fore.add(cylY(1.25,.5,M.plyB,0,y0,0,48),box(4,.5,2.5,M.plyB,2,y0+.25,0));
+fore.add(box(1.5,.5,2.5,M.oak,6,1,0),box(1.5,.75,11,M.oak,6,SY,0));
 fore.add(cylX(1,.09,M.steel,14.2,0,0),cylX(.19,.5,M.steel,14.2,0,0));
-const eye=(g,x,z)=>{const t=sh(new THREE.Mesh(new THREE.TorusGeometry(.26,.07,10,24),M.steel));t.position.set(x,0,z);g.add(t);const n=cylX(.07,.55,M.steel,Math.min(x,x+(x<0?.3:-.3))- (x<0?-.0:.25),0,z);n.position.x=x+(x<0?-.5:.5)*Math.sign(g===upper?1:-1)*(g===upper?1:-1);g.add(n);};
-for(const z of [5,-5]){eye(upper,-5,z);eye(fore,5,z);}
+const eye=(g,x,z,d)=>{const t=sh(new THREE.Mesh(new THREE.TorusGeometry(.26,.07,10,24),M.steel));t.position.set(x,SY,z);g.add(t,cylX(.07,.5,M.steel,d<0?x-.75:x+.25,SY,z));};
+for(const z of [5,-5]){eye(upper,-5.2,z,-1);eye(fore,4.7,z,1);}
 
 /* coil springs */
 function coil(pathFn,turns,R,r,hook){const pts=[],n=turns*14;
@@ -194,8 +195,8 @@ for(const x of [4,9.5]){const u=sh(new THREE.Mesh(new THREE.TorusGeometry(.69,.1
 
 /* labels */
 const W3=(g,x,y,z)=>g.localToWorld(new THREE.Vector3(x,y,z));
-const tagPts=[[1,()=>new THREE.Vector3(-12,1.15,0)],[2,()=>new THREE.Vector3(-1.2,PY+.52+pTop.position.y,-2.6)],[3,()=>new THREE.Vector3(0,PY+.9+pivot.position.y,0)],
- [4,()=>new THREE.Vector3(.53,PY+.75+stopB.position.y,3)],[5,()=>new THREE.Vector3(-6,.4,-3.4)],[6,()=>sprL.userData.mid||new THREE.Vector3()],[7,()=>W3(fore,9.5,1.15,0)],
+const tagPts=[[1,()=>new THREE.Vector3(-12,1.3,0)],[2,()=>new THREE.Vector3(-1.2,PY+.52+pTop.position.y,-2.6)],[3,()=>new THREE.Vector3(0,PY+.9+pivot.position.y,0)],
+ [4,()=>new THREE.Vector3(.53,PY+.75+stopB.position.y,3)],[5,()=>new THREE.Vector3(-6.5,2.05,-3.4)],[6,()=>sprL.userData.mid||new THREE.Vector3()],[7,()=>W3(fore,10,.8,0)],
  [8,()=>W3(fore,16,1.3,0)],[9,()=>W3(car,7,-.2,.8)],[10,()=>W3(car,4,HY+.85,0)],[11,()=>W3(car,24,HY+.3,0)]];
 const tags=tagPts.map(([n])=>{const d=document.createElement('div');d.className='tag';d.textContent=n;stage.appendChild(d);return d;});
 
@@ -205,9 +206,9 @@ function apply(){
   $('o_elb').textContent=a+'°';$('o_wud').textContent=ud+'°';$('o_wlr').textContent=lr+'°';$('o_exp').textContent=Math.round(e*100)+'%';
   fore.rotation.y=-a*D;fore.updateMatrixWorld(true);
   pTop.position.y=3*e;pBot.position.y=-3*e;pivot.position.y=8*e;pivNut.position.y=-6.5*e;boltsUp.position.y=6.5*e;nutsDn.position.y=-5*e;
-  stopB.position.y=7*e;stopN.position.y=-5*e;wTop.position.y=1.125+.0325+1.3*e;wBot.position.y=-1.19+.0325-1.3*e;
+  stopB.position.y=7*e;stopN.position.y=-5*e;wTop.position.y=1.25+.0325+1.3*e;wBot.position.y=-1.315+.0325-1.3*e;
   // bicep springs
-  [[sprL,5],[sprR,-5]].forEach(([m,z])=>{const A=new THREE.Vector3(-5,0,z),B=W3(fore,5,0,z);m.geometry.dispose();m.geometry=coil(straight(A,B),26,.3,.055,.07);m.userData.mid=A.clone().lerp(B,.5).add(new THREE.Vector3(0,.5,0));});
+  [[sprL,5],[sprR,-5]].forEach(([m,z])=>{const A=new THREE.Vector3(-5.2,SY,z),B=W3(fore,4.7,SY,z);m.geometry.dispose();m.geometry=coil(straight(A,B),26,.3,.055,.07);m.userData.mid=A.clone().lerp(B,.5).add(new THREE.Vector3(0,.5,0));});
   // antenna spring: bent centre line from the forearm end to the carrier
   const L=3.7,c=new THREE.Vector3(1,0,0).applyEuler(new THREE.Euler(0,-lr*D,ud*D,'YZX'));
   const P0=new THREE.Vector3(14.29,0,0),P1=P0.clone().add(new THREE.Vector3(L/2,0,0)),P2=P1.clone().addScaledVector(c,L/2);

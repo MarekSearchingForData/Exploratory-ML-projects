@@ -200,7 +200,7 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowra
 'use strict';
 const $=id=>document.getElementById(id);
 const d2r=Math.PI/180,r2d=180/Math.PI;
-const DEF={guard:'pflug',gam:50,rMode:'none',rSet:0,rPos:8.5,rr:3.5,rk:30,rLim:45,rAx:1.05,rDef:0,stock:'box',H:50,s0:4,alpha:-30,Lu:15,Lf:15,Lc:14,
+const DEF={guard:'pflug',gam:50,rMode:'none',rSet:0,rPos:8.5,rr:3.5,rk:30,rLim:45,rAx:1.05,rDef:0,stock:'2x3',H:50,s0:4,alpha:-30,Lu:15,Lf:15,Lc:14,
   sword:'feder',sLen:52,sHandle:13,sWt:3.3,sCog:3,g0:1,strike:18,hit:60,
   eMode:'pair',eBend:20,ea:6,eb:6,eh:5,ek:60,eL0:6,eFi:4,ex0:1.5,eMax:5,eLim:45,eDef:0,
   wMode:'flex',wKb:8,wa:4,wb:4,wh:3.5,wk:40,wL0:4,wFi:4,wx0:0.5,wMax:4,wLim:45,wDef:0,
@@ -607,6 +607,7 @@ function render(){
   if(!flex&&wA.over!==null)C.push(['bad',`Wrist spring loses its pull at ${fx(wA.over,0)}° of deflection.`]);
   const cov=(SK().t-P.jBolt)/2;
   if(SK().metal)C.push(['ok','Metal tube: pivots need no wood cover. Sleeve each bolt hole so the tube wall is not crushed.']);
+  else if(cov<.75&&flex&&!rollOn)C.push(['ok',`${SK().name}: stand the upper arm on edge so the shoulder axle has full wood around it, and lay the forearm flat with plywood pads glued on its pivot end.`]);
   else if(cov<.75)C.push(['warn',`With ${SK().name} laid flat, the shoulder and wrist bolts run edgewise through ${frac(SK().t)} in of wood, leaving ${fx(cov,2)} in of cover each side. Glue a block on at those two joints, or use the box beam.`]);
   else C.push(['ok','The stock is deep enough to give every pivot and the shoulder pin full wood cover in both planes.']);
   if(jw>=wSt+1)C.push(['warn',`The joint plates and bolts weigh ${fx(jw)} lb, more than the arm sticks (${fx(wSt)} lb). Smaller or thinner plates save more than thinner lumber.`]);
@@ -634,12 +635,12 @@ function render(){
   $('cut').innerHTML='<tr><th>Piece</th><th>Stock</th><th>Size, in</th><th>Qty</th></tr>'+cut.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
   $('hw').innerHTML='<tr><th>Hardware</th><th>Qty</th></tr>'+hwl.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('');
   LIST='CUT LIST (inches)\n'+cut.map(r=>`${r[3]} × ${r[0]}: ${r[1]}, ${r[2]}`).join('\n')+'\n\nHARDWARE\n'+hwl.map(r=>`${r[1]} × ${r[0]}`).join('\n');
-  try{localStorage.setItem('sparring-arm-v4',JSON.stringify(P));}catch(e){}
+  try{localStorage.setItem('sparring-arm-v5',JSON.stringify(P));}catch(e){}
 }
 $('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(LIST);b.textContent='Copied';}catch(e){b.textContent='Copy was blocked';}setTimeout(()=>b.textContent='Copy list as text',1600);});
 $('reset').addEventListener('click',()=>{P={...DEF};render();});
 function start(d){
-  let saved={};try{saved=JSON.parse(localStorage.getItem('sparring-arm-v4')||'{}');}catch(e){}
+  let saved={};try{saved=JSON.parse(localStorage.getItem('sparring-arm-v5')||'{}');}catch(e){}
   for(const k in DEF){const v=(d&&d.P&&k in d.P)?d.P[k]:saved[k];if(typeof v===typeof DEF[k])P[k]=v;}
   build();render();
 }

@@ -80,12 +80,12 @@ button:hover{background:var(--ink);color:var(--sheet)}
 const PARTS=[
  [1,'Post','4x4, fixed to the wall'],
  [2,'Cheek plates','1/2 in plywood, 12 × 8, one each side of the post'],
- [3,'Flange bearings','12 mm bore, one on each cheek'],
- [4,'Axle bolt and nut','M12 × 7 in; bearing set screws grip it'],
- [5,'Upper arm','box beam, solid block at this end'],
- [6,'Sector plate','3/8 in, fixed to the arm; holes every 15° on a 4 in radius'],
+ [3,'Flange bearings','1/2 in bore, cast iron, one on each cheek'],
+ [4,'Axle bolt and nut','1/2 × 9 in; bearing set screws grip it'],
+ [5,'Upper arm','solid 2x3, standing on edge'],
+ [6,'Sector plate','1/4 in steel, screwed to the arm; holes every 15° on a 4 in radius'],
  [7,'Pull pin','3/8 in plunger, body fixed in the near cheek'],
- [8,'Spacer','fills the gap on the far side of the arm'],
+ [8,'Spacer','about 1-5/8 in, fills the gap on the far side of the arm'],
  [9,'Lag screws','four per cheek into the post']];
 document.getElementById('legend').innerHTML=PARTS.map(p=>`<li><b>${p[0]}</b><span>${p[1]}<small>${p[2]}</small></span></li>`).join('');
 const stage=document.getElementById('stage'),$=id=>document.getElementById(id);
@@ -160,31 +160,31 @@ function bearing(sign){const g=new THREE.Group();const s=new THREE.Shape();s.abs
   if(sign<0){g.rotation.y=Math.PI;g.position.z=-2.25;}else g.position.z=2.25;return g;}
 const bN=bearing(1),bF=bearing(-1);scene.add(bN,bF);
 
-const bolt=new THREE.Group();bolt.add(cylZ(.236,7.1,M.steel,0,0,-3.55),hex(.44,.32,M.steel,0,0,3.4),cylZ(.5,.06,M.steel,0,0,3.34));scene.add(bolt);
+const bolt=new THREE.Group();bolt.add(cylZ(.25,8.6,M.steel,0,0,-5.05),hex(.44,.32,M.steel,0,0,3.4),cylZ(.5,.06,M.steel,0,0,3.34));scene.add(bolt);
 const nut=new THREE.Group();nut.add(hex(.44,.4,M.steel,0,0,-3.75),cylZ(.5,.06,M.steel,0,0,-3.38));scene.add(nut);
-const spacer=cylZ(.7,.5,M.nylon,0,0,-1.75);scene.add(spacer);
+const spacer=new THREE.Group();spacer.add(cylZ(.7,1.58,M.nylon,0,0,-1.74));scene.add(spacer);
 
 /* pull pin, fixed in the near cheek */
 const pinBody=new THREE.Group(),pinMove=new THREE.Group();
 pinBody.add(cylZ(.48,1.3,M.dark,R,0,2.25),hex(.66,.22,M.steel,R,0,2.25),cylZ(.56,.12,M.steel,R,0,3.43));
-pinMove.add(cylZ(.185,1.25,M.steel,R,0,1.2),cylZ(.11,.75,M.steel,R,0,3.5));
+pinMove.add(cylZ(.185,1.05,M.steel,R,0,1.4),cylZ(.11,.75,M.steel,R,0,3.5));
 const knob=sh(new THREE.Mesh(new THREE.SphereGeometry(.52,32,20),M.black));knob.position.set(R,0,4.55);pinMove.add(knob);
 const pin=new THREE.Group();pin.add(pinBody,pinMove);scene.add(pin);
 
 /* arm: box beam plus sector plate, turning about the axle */
 const arm=new THREE.Group();scene.add(arm);
-arm.add(box(17.6,.75,2.5,M.pine,7.4,.75,0),box(17.6,.75,2.5,M.pine,7.4,-.75,0),box(6,.75,2.5,M.pine,1.6,0,0),box(3,.75,2.5,M.pine,14.7,0,0));
+arm.add(box(17.6,2.5,1.5,M.pine,7.4,0,.6));
 const sector=(function(){const s=new THREE.Shape(),a=58*Math.PI/180,Ro=5;
   s.moveTo(-1.25,-1.1);s.lineTo(Ro*Math.cos(-a),Ro*Math.sin(-a));s.absarc(0,0,Ro,-a,a,false);s.lineTo(-1.25,1.1);s.closePath();
   s.holes.push(circ(0,0,.27));for(const h of HOLES)s.holes.push(circ(R*Math.cos(h*Math.PI/180),R*Math.sin(h*Math.PI/180),.2));
-  return plate(s,.375,M.steel.clone(),1.25);})();
+  return plate(s,.25,M.steel.clone(),1.35);})();
 sector.material.roughness=.45;arm.add(sector);
-for(const [x,y] of [[1.7,.75],[2.9,-.75]])arm.add(cylZ(.2,.05,M.dark,x,y,1.625));
+for(const [x,y] of [[1.7,.75],[2.9,-.75]])arm.add(cylZ(.2,.05,M.dark,x,y,1.6));
 
 /* labels */
 const tagPts=[[1,()=>new THREE.Vector3(-5.25,6.5,1.75)],[2,()=>new THREE.Vector3(3,3.2,2.25+near.position.z)],[3,()=>new THREE.Vector3(0,1.3,2.5+bN.position.z-2.25)],
-  [4,()=>new THREE.Vector3(0,0,3.8+bolt.position.z)],[5,()=>arm.localToWorld(new THREE.Vector3(11,1.13,0))],[6,()=>arm.localToWorld(new THREE.Vector3(4.6,-2.2,1.63)).add(new THREE.Vector3(0,0,sector.position.z-1.25))],
-  [7,()=>new THREE.Vector3(R,0,5.1+pin.position.z+pinMove.position.z)],[8,()=>new THREE.Vector3(0,.7,-1.5+spacer.position.z+1.5)],[9,()=>new THREE.Vector3(-6,3,2.5+lagN.position.z)]];
+  [4,()=>new THREE.Vector3(0,0,3.8+bolt.position.z)],[5,()=>arm.localToWorld(new THREE.Vector3(11,1.27,.6))],[6,()=>arm.localToWorld(new THREE.Vector3(4.6,-2.2,1.62)).add(new THREE.Vector3(0,0,sector.position.z-1.35))],
+  [7,()=>new THREE.Vector3(R,0,5.1+pin.position.z+pinMove.position.z)],[8,()=>new THREE.Vector3(0,.75,-1+spacer.position.z)],[9,()=>new THREE.Vector3(-6,3,2.5+lagN.position.z)]];
 const tags=tagPts.map(([n])=>{const d=document.createElement('div');d.className='tag';d.textContent=n;stage.appendChild(d);return d;});
 
 /* state */
@@ -193,7 +193,7 @@ function apply(){
   const a=+$('ang').value,e=+$('exp').value,pulled=$('pin').checked;
   $('o_ang').textContent=(a>0?'+':'')+a+'°';$('o_exp').textContent=Math.round(e*100)+'%';
   arm.rotation.z=a*Math.PI/180;
-  near.position.z=3*e;lagN.position.z=4.6*e;bN.position.z=2.25+6.2*e;bolt.position.z=11*e;pin.position.z=8*e;sector.position.z=1.25+1.3*e;
+  near.position.z=3*e;lagN.position.z=4.6*e;bN.position.z=2.25+6.2*e;bolt.position.z=11*e;pin.position.z=8*e;sector.position.z=1.35+1.3*e;
   far.position.z=-3*e;lagF.position.z=-4.6*e;bF.position.z=-2.25-6.2*e;nut.position.z=-9.5*e;spacer.position.z=-1.3*e;
   pinMove.position.z=pulled?.75:0;
   M.ply.opacity=$('ghost').checked?.22:1;M.ply.depthWrite=!$('ghost').checked;
