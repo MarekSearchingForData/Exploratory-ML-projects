@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparring arm workbench</title>
+<meta name="claude:search" content="Interactive design tool for a spring-loaded, wall-mounted sword sparring arm. Sliders change segment lengths, spring anchors, spring rates and joint dimensions, and scale drawings (side view, top view, exploded joint section, shoulder pin plate) redraw with live checks, spring force curves and a cut list. A parametric workshop drawing sheet and mechanism calculator for a HEMA training dummy arm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: a workshop drawing sheet. Checks first, then scale drawings on the left with sliders on the right. */
+  --paper:#e9eeec; --sheet:#fbfcfb; --ink:#16242b; --muted:#5a6a70; --line:#c5cfcd; --grid:#e1e7e5;
+  --accent:#c2491b; --wood:#dcbd8e; --wood-edge:#7d5f34; --steel:#93a1a9; --blade:#b4c0c6; --plate:#8fb0b8;
+  --ok:#2c7a4b; --warn:#9a6200; --bad:#b3261e;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif;
+  --body:'Barlow','Segoe UI',system-ui,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f171b; --sheet:#162127; --ink:#e2ebed; --muted:#92a3a9; --line:#2d3d44; --grid:#1f2d33;
+    --accent:#f27a45; --wood:#a07c49; --wood-edge:#e3c592; --steel:#73838c; --blade:#c5d0d5; --plate:#47707a;
+    --ok:#62c78d; --warn:#e3a73c; --bad:#f47c72; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f171b; --sheet:#162127; --ink:#e2ebed; --muted:#92a3a9; --line:#2d3d44; --grid:#1f2d33;
+  --accent:#f27a45; --wood:#a07c49; --wood-edge:#e3c592; --steel:#73838c; --blade:#c5d0d5; --plate:#47707a;
+  --ok:#62c78d; --warn:#e3a73c; --bad:#f47c72; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.45 var(--body)}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+h1{font:600 30px/1.1 var(--display);margin:0;letter-spacing:.01em}
+h2{font:600 22px/1.15 var(--display);margin:0;text-wrap:balance}
+h3{font:600 12px/1.2 var(--body);margin:0;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+p{margin:0;max-width:68ch}
+.lede{color:var(--muted)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;font-weight:500;padding:5px 10px;border:1px solid var(--line);border-radius:4px;background:var(--sheet)}
+nav a:hover{border-color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:12px}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figcaption{color:var(--muted);font-size:13.5px;max-width:80ch}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto}
+svg.big{min-width:640px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+/* checks */
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:6px 18px}
+.checks li{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:start;font-size:14px}
+.pill{font:600 11px/1 var(--body);text-transform:uppercase;letter-spacing:.06em;padding:4px 0;border-radius:3px;text-align:center;border:1px solid currentColor;margin-top:2px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.checks span.txt{color:var(--ink)}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-left:3px solid var(--line);border-radius:4px;padding:7px 9px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.tile.ok{border-left-color:var(--ok)}.tile.warn{border-left-color:var(--warn)}.tile.bad{border-left-color:var(--bad)}
+.tile b{font:500 19px/1.2 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.tile small{color:var(--muted);font-size:12.5px;line-height:1.3}
+.tile em{font-style:normal;color:var(--muted);font-size:12.5px}
+/* controls */
+.ctl{display:flex;flex-direction:column;gap:8px}
+details{background:var(--sheet);border:1px solid var(--line);border-radius:6px}
+summary{cursor:pointer;padding:9px 12px;font:600 16px/1.2 var(--display);letter-spacing:.02em}
+.fields{padding:2px 12px 12px;display:flex;flex-direction:column;gap:9px}
+.f{display:grid;grid-template-columns:1fr auto;gap:1px 8px;align-items:baseline}
+.f label{font-size:13.5px}
+.f output{font:500 12.5px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.f input[type=range],.f select{grid-column:1/-1;width:100%;margin:0;accent-color:var(--accent)}
+.f select{font:inherit;padding:4px 6px;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+.hint{font-size:12.5px;color:var(--muted)}
+button{font:500 14px var(--body);padding:6px 12px;border:1px solid var(--ink);border-radius:4px;background:var(--sheet);color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+/* drawing classes */
+.t{font-family:var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-linejoin:round}
+.tm{fill:var(--muted)}.ta{fill:var(--accent)}
+.grid{stroke:var(--grid);fill:none}.grid2{stroke:var(--line);fill:none}
+.wood{fill:var(--wood);stroke:var(--wood-edge)}
+.steel{fill:var(--steel);stroke:var(--ink)}
+.plate{fill:var(--plate);stroke:var(--ink)}
+.plate2{fill:var(--blade);stroke:var(--ink)}
+.nylon{fill:var(--sheet);stroke:var(--ink)}
+.bronze{fill:#c99a3e;stroke:var(--ink)}
+.blade{fill:var(--blade);stroke:var(--ink)}
+.inkf{fill:var(--ink)}
+.wall{fill:var(--line);stroke:none}
+.ln{stroke:var(--ink);fill:none}
+.dimn{stroke:var(--muted);fill:none}
+.spr{stroke:var(--accent);fill:none;stroke-linejoin:round;stroke-linecap:round}
+.ghost{stroke:var(--muted);fill:none;stroke-dasharray:.8 .6}
+.cl{stroke:var(--muted);fill:none;stroke-dasharray:1.2 .3 .25 .3}
+.acc{fill:var(--accent);stroke:none}
+.rubber{fill:var(--ink);stroke:none}
+.hole{fill:var(--sheet);stroke:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Sparring arm workbench</h1>
+    <p class="lede">Move a slider and every drawing, check and cut length follows. All dimensions in inches, forces in pounds.</p>
+  </div>
+  <nav aria-label="Sections"><a href="#arm">Arm and springs</a><a href="#joint">Elbow joint</a><a href="#shoulder">Shoulder plate</a><a href="#parts">Cut list</a></nav>
+</header>
+
+<section class="sheet" aria-labelledby="hc">
+  <div class="row"><h2 id="hc">Design checks</h2><button id="reset" type="button">Reset to the starting design</button></div>
+  <ul class="checks" id="checks"></ul>
+</section>
+
+<section id="arm">
+  <h2>Arm and springs</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="sheet stack">
+        <figure><h3>Side view</h3><div class="scroll" id="side"></div>
+          <figcaption>Shoulder pin sets the elevation. The wrist pivots up and down here; its resting sag under the sword's weight is drawn as calculated. Grid squares are 6 in.</figcaption></figure>
+        <figure><h3>Top view, looking down the elbow axis</h3><div class="scroll" id="top"></div>
+          <figcaption>The elbow pivots sideways. The dashed line is the rest pose; the arrow is the hit direction that stretches the elbow spring.</figcaption></figure>
+      </div>
+      <div class="pair">
+        <div class="sheet stack"><h3>Elbow: push needed at the strike point</h3><div id="chE"></div><div class="tiles" id="tE"></div></div>
+        <div class="sheet stack"><h3>Wrist: push needed at the strike point</h3><div id="chW"></div><div class="tiles" id="tW"></div></div>
+      </div>
+      <div class="sheet stack"><h3>Whole arm</h3><div class="tiles" id="tA"></div></div>
+    </div>
+    <div class="ctl" id="ctlArm"></div>
+  </div>
+</section>
+
+<section id="joint">
+  <h2>Elbow joint</h2>
+  <p class="lede">The wrist uses the same build. Rest bend and stop limit come from the elbow spring settings above.</p>
+  <div class="cols">
+    <div class="stack">
+      <div class="sheet stack">
+        <figure><h3>Section through the pivot</h3><div class="scroll" id="jsec"></div>
+          <figcaption id="jcap"></figcaption></figure>
+        <div class="tw"><table id="jtab"></table></div>
+      </div>
+      <div class="sheet stack">
+        <figure><h3>Face view</h3><div class="scroll" id="jface"></div>
+          <figcaption>Forearm at rest (solid) and at the stop limit (dashed). The two rubber-sleeved stop bolts pass through both plates, so they also tie the fork together.</figcaption></figure>
+        <div class="tiles" id="tJ"></div>
+      </div>
+    </div>
+    <div class="ctl" id="ctlJoint"></div>
+  </div>
+</section>
+
+<section id="shoulder">
+  <h2>Shoulder plate</h2>
+  <div class="cols">
+    <div class="sheet stack">
+      <figure><div class="scroll" id="shd"></div>
+        <figcaption>One of two matching plates, seen from the side. The pin goes through the highlighted hole and the upper arm. Change the guard with the shoulder slider in the first section.</figcaption></figure>
+      <div class="tiles" id="tS"></div>
+    </div>
+    <div class="ctl" id="ctlSh"></div>
+  </div>
+</section>
+
+<section id="parts">
+  <div class="row"><h2>Cut list and hardware</h2><button id="copy" type="button">Copy list as text</button></div>
+  <div class="pair">
+    <div class="sheet tw"><table id="cut"></table></div>
+    <div class="sheet tw"><table id="hw"></table></div>
+  </div>
+  <p class="hint">Estimates use static loads only. Spring forces follow F = initial tension + rate × stretch; wood limits are rules of thumb for softwood, not engineering values. A hit is a short impact, so treat the "design hit" as a comparison number.</p>
+</section>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const d2r=Math.PI/180,r2d=180/Math.PI;
+const DEF={stock:'2x4',H:50,s0:4,alpha:0,Lu:15,Lf:15,Lc:14,
+  sword:'feder',sLen:52,sHandle:13,sWt:3.3,sCog:3,g0:1,strike:18,hit:60,
+  eMode:'stop',eBend:20,ea:7.5,eb:7.5,eh:3.5,ek:60,eL0:6,eFi:4,ex0:1.5,eMax:5,eLim:45,eDef:0,
+  wMode:'pair',wa:4,wb:4,wh:3.5,wk:40,wL0:4,wFi:4,wx0:0.5,wMax:4,wLim:45,wDef:0,
+  jVar:'A',jBolt:0.5,jPt:0.75,jPl:12,jPw:9.5,jE:2.25,jRs:3,jExp:0.6,
+  shR:4,shPin:0.375,shSpan:45,shStep:15};
+let P={...DEF};
+const SWORDS={feder:{sLen:52,sHandle:13,sWt:3.3,sCog:3},messer:{sLen:44,sHandle:11,sWt:3.0,sCog:4}};
+
+/* ---------- controls ---------- */
+const springCtl=p=>[
+  [p+'Mode','Springing',[['stop','One spring against a stop'],['pair','Opposed pair, no rest stop']]],
+  ...(p==='e'?[['eBend','Rest bend toward the spring',0,45,1,'°']]:[]),
+  [p+'a','Anchor behind the pivot',2,12,.25,'in'],[p+'b','Anchor ahead of the pivot',2,12,.25,'in'],
+  [p+'h','Anchor standoff from centreline',0,6,.25,'in'],
+  [p+'k','Spring rate',2,120,1,'lb/in'],[p+'L0','Spring free length',2,12,.25,'in'],
+  [p+'Fi','Spring initial tension',0,20,.5,'lb'],[p+'x0','Stretch dialled in at rest',0,4,.05,'in'],
+  [p+'Max','Spring safe stretch',1,10,.25,'in'],[p+'Lim','Stop limit',15,45,1,'°']];
+const GROUPS={
+ ctlArm:[
+  ['Pose',[['alpha','Shoulder pin position',-45,45,15,'°'],['eDef','Push the elbow sideways',0,45,1,'°'],['wDef','Push the wrist down',0,45,1,'°']]],
+  ['Geometry',[['stock','Arm stock',[['2x4','2x4 laid flat (handoff)'],['4x4','4x4 or two 2x4s glued']]],
+    ['H','Shoulder pivot above floor',30,72,1,'in'],['s0','Pivot out from wall',2,10,.5,'in'],
+    ['Lu','Upper arm, pivot to pivot',8,24,.5,'in'],['Lf','Forearm, pivot to pivot',8,24,.5,'in'],['Lc','Sword carrier',8,20,.5,'in']]],
+  ['Sword and hit',[['sword','Sword',[['feder','Longsword feder (typical)'],['messer','Kriegsmesser (typical)'],['custom','Custom']]],
+    ['sLen','Overall length',30,60,.5,'in'],['sHandle','Pommel to cross',6,16,.5,'in'],['sWt','Weight',1,6,.1,'lb'],
+    ['sCog','Balance point past the cross',0,8,.25,'in'],['strike','Strike point past the cross',2,40,1,'in'],['hit','Design hit',5,300,5,'lb']]],
+  ['Elbow spring',springCtl('e')],
+  ['Wrist spring',springCtl('w')]],
+ ctlJoint:[['Joint build',[
+  ['jVar','Pivot type',[['A','A. Bolt as axle, bushed wood (handoff)'],['B','B. Clamped steel sleeve'],['C','C. Plate on plate, no wood at the pivot']]],
+  ['jBolt','Pivot bolt',[[0.375,'3/8 in'],[0.5,'1/2 in'],[0.625,'5/8 in']]],
+  ['jPt','Plate thickness',.125,1,.0625,'in'],['jPl','Plate length',6,16,.5,'in'],['jPw','Plate width',3,10,.25,'in'],
+  ['jE','Pivot past the upper arm end',1.5,4,.125,'in'],['jRs','Stop bolts out from pivot',1.5,6,.25,'in'],['jExp','Explode the section',0,1,.05,'']]]],
+ ctlSh:[['Pin plate',[['shR','Pin arc radius',2,8,.25,'in'],['shPin','Pin',[[0.375,'3/8 in'],[0.5,'1/2 in']]],
+  ['shSpan','Arc span, each way',15,60,15,'°'],['shStep','Hole spacing',[[10,'10°'],[15,'15°'],[22.5,'22.5°'],[30,'30°']]]]]]};
+const CT={};
+function build(){
+  for(const [host,groups] of Object.entries(GROUPS)){
+    $(host).innerHTML=groups.map(([title,cs],gi)=>`<details ${gi<2||host!=='ctlArm'?'open':''}><summary>${title}</summary><div class="fields">`+cs.map(c=>{
+      const k=c[0];CT[k]=c;
+      if(Array.isArray(c[2]))return `<div class="f"><label for="${k}">${c[1]}</label><select id="${k}">${c[2].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+      return `<div class="f"><label for="${k}">${c[1]}</label><output id="o_${k}" for="${k}"></output><input type="range" id="${k}" min="${c[2]}" max="${c[3]}" step="${c[4]}"></div>`;
+    }).join('')+`</div></details>`).join('');
+  }
+  document.querySelectorAll('.ctl input,.ctl select').forEach(el=>el.addEventListener('input',()=>{
+    const k=el.id,num=el.type==='range'||typeof DEF[k]==='number';
+    P[k]=num?+el.value:el.value;
+    if(k==='sword'&&SWORDS[P.sword])Object.assign(P,SWORDS[P.sword]);
+    if(['sLen','sHandle','sWt','sCog'].includes(k))P.sword='custom';
+    render();
+  }));
+}
+function syncControls(){
+  const a=$('alpha'),mx=Math.floor(P.shSpan/P.shStep+1e-9)*P.shStep;
+  a.min=-mx;a.max=mx;a.step=P.shStep;
+  P.alpha=Math.max(-mx,Math.min(mx,Math.round(P.alpha/P.shStep)*P.shStep));
+  $('eDef').max=P.eLim;$('wDef').max=P.wLim;
+  P.eDef=Math.min(P.eDef,P.eLim);P.wDef=Math.min(P.wDef,P.wLim);
+  for(const k in CT){const el=$(k);if(!el)continue;
+    if(String(el.value)!==String(P[k]))el.value=P[k];
+    const o=$('o_'+k);if(o){const st=CT[k][4];o.textContent=String(+(+P[k]).toFixed(3))+(CT[k][5]?' '+CT[k][5]:'');}
+  }
+}
+
+/* ---------- mechanics ---------- */
+const comb=(a,s,b,t)=>[a[0]*s+b[0]*t,a[1]*s+b[1]*t,a[2]*s+b[2]*t];
+const add=(a,b,s=1)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s];
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function mkJoint(p){
+  const th0=p.mode==='stop'?p.bend*d2r:0,sides=p.mode==='stop'?[1]:[1,-1];
+  const geo=(th,s)=>{const A=[-p.a,s*p.h],B=[p.b*Math.cos(th)-s*p.h*Math.sin(th),p.b*Math.sin(th)+s*p.h*Math.cos(th)];
+    const dx=A[0]-B[0],dy=A[1]-B[1],L=Math.hypot(dx,dy)||1e-6;return{L,arm:(B[0]*dy-B[1]*dx)/L};};
+  const Lrest=geo(th0,1).L;
+  const one=(th,s)=>{const g=geo(th,s),st=p.x0+g.L-Lrest,F=st>=0?p.Fi+p.k*st:0;return{F,st,arm:g.arm,tau:F*g.arm};};
+  const tau=th=>sides.reduce((t,s)=>t+one(th,s).tau,0);
+  return{th0,sides,one,tau,Lrest,lim:p.lim*d2r,link:Lrest-p.L0-p.x0,stMax:one(th0-p.lim*d2r,1).st,p};
+}
+function kin(eDef,wDef){
+  const al=P.alpha*d2r,u=[Math.cos(al),0,Math.sin(al)],n=[-Math.sin(al),0,Math.cos(al)],Y=[0,1,0];
+  const EJ=mkJoint({mode:P.eMode,bend:P.eBend,a:P.ea,b:P.eb,h:P.eh,k:P.ek,L0:P.eL0,Fi:P.eFi,x0:P.ex0,lim:P.eLim});
+  const WJ=mkJoint({mode:P.wMode,bend:0,a:P.wa,b:P.wb,h:P.wh,k:P.wk,L0:P.wL0,Fi:P.wFi,x0:P.wx0,lim:P.wLim});
+  const the=EJ.th0-eDef*d2r;
+  const f=comb(u,Math.cos(the),Y,Math.sin(the)),fp=comb(u,-Math.sin(the),Y,Math.cos(the));
+  const dcog=P.g0+P.sHandle+P.sCog;
+  const tg=th=>-P.sWt*dcog*(n[2]*Math.cos(th)-f[2]*Math.sin(th));
+  const tot=th=>WJ.tau(th)+tg(th);
+  const st=0.25*d2r;let thq;
+  if(P.wMode==='stop'){
+    if(tot(0)>=0)thq=0;else{thq=-WJ.lim;for(let t=0;t>-WJ.lim+1e-9;t-=st){const a=tot(t),b=tot(t-st);if(b>=0){thq=t-st*(a/(a-b));break;}}}
+  }else{
+    if(tot(-WJ.lim)<=0)thq=-WJ.lim;else{thq=WJ.lim;for(let t=-WJ.lim;t<WJ.lim-1e-9;t+=st){const a=tot(t),b=tot(t+st);if(b<=0){thq=t+st*(a/(a-b));break;}}}
+  }
+  const thw=Math.max(-WJ.lim,thq-wDef*d2r);
+  const c=comb(f,Math.cos(thw),n,Math.sin(thw)),cp=comb(f,-Math.sin(thw),n,Math.cos(thw));
+  const S=[P.s0,0,P.H],E=add(S,u,P.Lu),W=add(E,f,P.Lf);
+  const cross=add(W,c,P.g0+P.sHandle),strikeP=add(cross,c,P.strike);
+  const eSpr=EJ.sides.map(s=>({a0:add(E,u,-P.ea),b0:add(E,f,P.eb),A:add(add(E,u,-P.ea),Y,s*P.eh),B:add(add(E,f,P.eb),fp,s*P.eh)}));
+  const wSpr=WJ.sides.map(s=>({a0:add(W,f,-P.wa),b0:add(W,c,P.wb),A:add(add(W,f,-P.wa),n,s*P.wh),B:add(add(W,c,P.wb),cp,s*P.wh)}));
+  return{u,n,f,fp,c,cp,S,E,W,Cend:add(W,c,P.Lc),pommel:add(W,c,P.g0),cross,tip:add(W,c,P.g0+P.sLen),cog:add(W,c,dcog),strikeP,
+    EJ,WJ,eSpr,wSpr,thq,thw,the,tg,tot,dcog,leverE:dist(strikeP,E),leverW:P.g0+P.sHandle+P.strike};
+}
+function analyse(hold,limDeg,hit){
+  const pts=[];for(let d=0;d<=limDeg+1e-9;d+=0.5)pts.push([d,hold(d*d2r)]);
+  const at=d=>hold(Math.min(d,limDeg)*d2r),brk=pts[0][1],atLim=pts[pts.length-1][1];
+  let over=null,under=null;
+  for(const [d,v] of pts){if(over===null&&d>=1&&v<=0)over=d;if(under===null&&v>=hit)under=d;}
+  return{pts,brk,at10:at(10),atLim,over,under};
+}
+
+/* ---------- drawing helpers ---------- */
+const r2=v=>(+v).toFixed(2);
+const fx=(v,d=1)=>(+v).toFixed(d);
+function frac(v){const e=Math.round(v*8),w=Math.floor(e/8),r=e%8;if(!r)return w+'';const g=r%4===0?4:r%2===0?2:1;return (w?w+' ':'')+(r/g)+'/'+(8/g);}
+const pp=p=>r2(p[0])+','+r2(p[1]);
+function bar(a,b,w,cls,sw){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<.05)return'';const nx=-dy/L*w/2,ny=dx/L*w/2;
+  return `<polygon class="${cls}" stroke-width="${sw}" points="${pp([a[0]+nx,a[1]+ny])} ${pp([b[0]+nx,b[1]+ny])} ${pp([b[0]-nx,b[1]-ny])} ${pp([a[0]-nx,a[1]-ny])}"/>`;}
+function coil(a,b,sw,amp=.55){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<.3)return'';const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,h=Math.min(1,L*.15),n=Math.max(6,Math.round((L-2*h)*1.6));
+  let d=`M${pp(a)} L${pp([a[0]+ux*h,a[1]+uy*h])}`;
+  for(let i=0;i<n;i++){const t=h+(L-2*h)*(i+.5)/n,s=i%2?-amp:amp;d+=` L${pp([a[0]+ux*t+nx*s,a[1]+uy*t+ny*s])}`;}
+  return `<path class="spr" stroke-width="${sw}" d="${d} L${pp([b[0]-ux*h,b[1]-uy*h])} L${pp(b)}"/>`;}
+function txt(p,s,fs,o={}){return `<text class="t ${o.cls||''}" x="${r2(p[0])}" y="${r2(p[1])}" font-size="${fs}" stroke-width="${fs*.28}" text-anchor="${o.anchor||'middle'}" ${o.rot?`transform="rotate(${r2(o.rot)} ${r2(p[0])} ${r2(p[1])})"`:''} ${o.bold?'font-weight="600"':''}>${s}</text>`;}
+function dim(a,b,off,label,fs,sw){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<.2)return'';const nx=-dy/L,ny=dx/L;
+  const a2=[a[0]+nx*off,a[1]+ny*off],b2=[b[0]+nx*off,b[1]+ny*off],e=off>0?.5:-.5,tk=fs*.3;
+  let ang=Math.atan2(dy,dx)*r2d;if(ang>90||ang<-90)ang+=180;
+  const m=[(a2[0]+b2[0])/2,(a2[1]+b2[1])/2],up=[Math.sin(ang*d2r)*fs*.4,-Math.cos(ang*d2r)*fs*.4];
+  return `<g class="dimn" stroke-width="${sw}"><path d="M${pp(a)} L${pp([a2[0]+nx*e,a2[1]+ny*e])} M${pp(b)} L${pp([b2[0]+nx*e,b2[1]+ny*e])} M${pp(a2)} L${pp(b2)} M${pp([a2[0]-nx*tk-dx/L*tk,a2[1]-ny*tk-dy/L*tk])} L${pp([a2[0]+nx*tk+dx/L*tk,a2[1]+ny*tk+dy/L*tk])} M${pp([b2[0]-nx*tk-dx/L*tk,b2[1]-ny*tk-dy/L*tk])} L${pp([b2[0]+nx*tk+dx/L*tk,b2[1]+ny*tk+dy/L*tk])}"/></g>`+txt([m[0]+up[0],m[1]+up[1]],label,fs,{rot:ang,cls:'tm'});}
+function gridLines(x0,y0,x1,y1){let s='';
+  for(let x=Math.ceil(x0/6)*6;x<=x1;x+=6)s+=`<path class="${x%12?'grid':'grid2'}" stroke-width=".08" d="M${x},${y0}V${y1}"/>`;
+  for(let y=Math.ceil(y0/6)*6;y<=y1;y+=6)s+=`<path class="${y%12?'grid':'grid2'}" stroke-width=".08" d="M${x0},${y}H${x1}"/>`;return s;}
+const arrowDef=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--accent)"/></marker></defs>`;
+const tile=(label,val,sub,lvl)=>`<div class="tile ${lvl||''}"><small>${label}</small><b>${val}</b>${sub?`<em>${sub}</em>`:''}</div>`;
+
+/* ---------- arm views ---------- */
+function armViews(K,R){
+  const tA=P.stock==='4x4'?3.5:1.5,FS=1.55,SW=.14;
+  const sd=p=>[p[0],-p[2]],tp=p=>[p[0],p[1]];
+  const all=[K,R].flatMap(k=>[k.S,k.E,k.W,k.tip,k.Cend,...k.eSpr.flatMap(s=>[s.A,s.B]),...k.wSpr.flatMap(s=>[s.A,s.B])]);
+  const xmax=Math.max(...all.map(p=>p[0]))+9,x0=-6;
+  function view(pr,id,isSide){
+    const ys=all.map(p=>pr(p)[1]);let y0,y1;
+    if(isSide){y0=Math.min(...ys,-P.H-8)-7;y1=3;}else{y0=Math.min(...ys,-13)-6;y1=Math.max(...ys,13)+7;}
+    let s=`<svg class="big" viewBox="${x0} ${r2(y0)} ${r2(xmax-x0)} ${r2(y1-y0)}" role="img" aria-label="${isSide?'Side view of the arm on its wall mount with the wrist spring and sword':'Top view of the arm showing the elbow spring and sideways deflection'}">`+arrowDef(id);
+    s+=gridLines(x0,y0,xmax,y1)+`<rect class="wall" x="${x0}" y="${r2(y0)}" width="6" height="${r2(y1-y0)}"/>`;
+    for(let x=12;x<xmax-3;x+=12)s+=txt([x,y1-.7],x,FS*.8,{cls:'tm'});
+    s+=txt([-3,y0+2.4],'wall',FS*.85,{cls:'tm'});
+    if(isSide){s+=`<path class="ln" stroke-width=".25" d="M${x0},0H${xmax}"/>`+txt([xmax-1,-1],'floor',FS*.85,{cls:'tm',anchor:'end'});
+      s+=dim([-2.5,0],[-2.5,-P.H],0,'',FS,SW)+txt([-3.3,-P.H/2],`pivot height ${fx(P.H,0)}`,FS,{rot:-90,cls:'tm'});}
+    else s+=`<path class="cl" stroke-width=".1" d="M0,0H${xmax}"/>`;
+    // mount
+    const S=pr(K.S);
+    s+=isSide?`<rect class="plate" stroke-width="${SW}" x="0" y="${r2(S[1]-P.shR*Math.sin(P.shSpan*d2r)-1.5)}" width="${r2(P.s0+P.shR+1.2)}" height="${r2(2*P.shR*Math.sin(P.shSpan*d2r)+3)}" opacity=".45"/>`
+            :`<rect class="plate" stroke-width="${SW}" x="0" y="${-(tA===3.5?3.5:3.5)/2-P.jPt}" width="${r2(P.s0+P.shR+1.2)}" height="${3.5+2*P.jPt}" opacity=".45"/>`;
+    // rest ghost
+    if(P.eDef||P.wDef)s+=`<polyline class="ghost" stroke-width=".18" points="${[R.S,R.E,R.W,R.tip].map(p=>pp(pr(p))).join(' ')}"/>`;
+    // members
+    const wA=isSide?tA:3.5;
+    s+=bar(pr(K.S),pr(K.E),wA,'wood',SW)+bar(pr(K.E),pr(K.W),wA,'wood',SW)+bar(pr(K.W),pr(K.Cend),1.5,'wood',SW);
+    // sword
+    const bw=isSide?1.7:.3,cr=pr(K.cross),tpn=pr(K.tip),bx=tpn[0]-cr[0],by=tpn[1]-cr[1],bl=Math.hypot(bx,by)||1,qx=-by/bl,qy=bx/bl;
+    s+=`<polygon class="blade" stroke-width="${SW*.8}" points="${pp([cr[0]+qx*bw/2,cr[1]+qy*bw/2])} ${pp([tpn[0]+qx*bw/5,tpn[1]+qy*bw/5])} ${pp([tpn[0]-qx*bw/5,tpn[1]-qy*bw/5])} ${pp([cr[0]-qx*bw/2,cr[1]-qy*bw/2])}"/>`;
+    s+=bar(pr(K.pommel),cr,1.1,'inkf',0);
+    if(isSide)s+=bar(pr(add(K.cross,K.cp,-4.5)),pr(add(K.cross,K.cp,4.5)),.6,'inkf',0);else s+=`<circle class="inkf" cx="${r2(cr[0])}" cy="${r2(cr[1])}" r=".8"/>`;
+    // springs
+    const mine=isSide?K.wSpr:K.eSpr,other=isSide?K.eSpr:K.wSpr;
+    for(const g of mine)s+=`<path class="ln" stroke-width=".3" d="M${pp(pr(g.a0))}L${pp(pr(g.A))}M${pp(pr(g.b0))}L${pp(pr(g.B))}"/>`+coil(pr(g.A),pr(g.B),.22)+`<circle class="acc" cx="${r2(pr(g.A)[0])}" cy="${r2(pr(g.A)[1])}" r=".42"/><circle class="acc" cx="${r2(pr(g.B)[0])}" cy="${r2(pr(g.B)[1])}" r=".42"/>`;
+    s+=`<g opacity=".4">${other.slice(0,1).map(g=>coil(pr(g.A),pr(g.B),.18,.35)).join('')}</g>`;
+    // pivots
+    for(const p of [K.S,K.E,K.W]){const q=pr(p);s+=`<circle class="hole" stroke-width="${SW}" cx="${r2(q[0])}" cy="${r2(q[1])}" r=".95"/><circle class="inkf" cx="${r2(q[0])}" cy="${r2(q[1])}" r=".32"/>`;}
+    // strike arrow
+    const sp=pr(K.strikeP),dirA=isSide?pr(add([0,0,0],K.cp,1)):[0,1],aa=[sp[0]+dirA[0]*7,sp[1]+dirA[1]*7],ab=[sp[0]+dirA[0]*1.3,sp[1]+dirA[1]*1.3];
+    s+=`<path stroke-width=".3" style="stroke:var(--accent)" marker-end="url(#${id})" d="M${pp(aa)}L${pp(ab)}"/>`+txt([aa[0]+dirA[0]*1.2,aa[1]+dirA[1]*1.2+.5],`hit ${fx(P.hit,0)} lb`,FS,{cls:'ta',bold:1});
+    // labels and dims
+    if(isSide){
+      const off=tA/2+3.2;
+      s+=dim(pr(K.S),pr(K.E),off,`upper arm ${fx(P.Lu)}`,FS,SW)+dim(pr(K.E),pr(K.W),off,`forearm ${fx(P.Lf)}`,FS,SW)+dim(pr(K.W),pr(K.Cend),off,`carrier ${fx(P.Lc)}`,FS,SW);
+      s+=txt([tpn[0],tpn[1]-2],`tip ${fx(K.tip[0],0)} out, ${fx(K.tip[2],0)} high`,FS,{anchor:tpn[0]>xmax-18?'end':'middle'});
+      s+=txt([.8,S[1]-P.shR*Math.sin(P.shSpan*d2r)-2.2],'shoulder',FS,{cls:'tm',anchor:'start'})+txt([pr(K.E)[0],pr(K.E)[1]-tA/2-1.6],'elbow',FS,{cls:'tm'})+txt([pr(K.W)[0],pr(K.W)[1]-tA/2-P.wh-2],'wrist',FS,{cls:'tm'});
+    }else{
+      const e=pr(K.E);s+=txt([e[0],e[1]-3.2],'elbow',FS,{cls:'tm'})+txt([pr(K.W)[0],pr(K.W)[1]-3.2],'wrist',FS,{cls:'tm'});
+      s+=txt([e[0],e[1]+P.eh+4.6],'elbow spring',FS,{cls:'ta'});
+      s+=txt([tpn[0],tpn[1]-1.6],`tip ${fx(Math.abs(K.tip[1]),1)} off the centreline`,FS,{anchor:tpn[0]>xmax-22?'end':'middle'});
+    }
+    return s+'</svg>';
+  }
+  $('side').innerHTML=view(sd,'ahS',true);$('top').innerHTML=view(tp,'ahT',false);
+}
+
+/* ---------- force charts ---------- */
+function chart(an,cur,lim,hit){
+  const W=340,H=180,l=38,r=10,t=10,b=28,mx=Math.max(hit*1.15,...an.pts.map(p=>p[1]),1);
+  const step=[1,2,5,10,20,25,50,100,200,500].find(s=>mx/s<=5)||1000,ym=Math.ceil(mx/step)*step;
+  const X=d=>l+(W-l-r)*d/lim,Y=v=>H-b-(H-t-b)*Math.max(0,Math.min(v,ym))/ym;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Push needed at the strike point against deflection">`;
+  for(let v=0;v<=ym+1e-9;v+=step)s+=`<path class="grid2" stroke-width="1" d="M${l},${Y(v)}H${W-r}"/><text class="t tm" x="${l-5}" y="${Y(v)+4}" font-size="11" text-anchor="end" stroke-width="0">${v}</text>`;
+  for(let d=0;d<=lim;d+=15)s+=`<text class="t tm" x="${X(d)}" y="${H-10}" font-size="11" text-anchor="middle" stroke-width="0">${d}°</text>`;
+  const line=an.pts.map(p=>r2(X(p[0]))+','+r2(Y(p[1]))).join(' ');
+  s+=`<polygon points="${l},${H-b} ${line} ${W-r},${H-b}" style="fill:var(--accent);opacity:.14"/><polyline points="${line}" style="fill:none;stroke:var(--accent);stroke-width:2"/>`;
+  s+=`<path d="M${l},${Y(hit)}H${W-r}" style="stroke:var(--ink);stroke-width:1;stroke-dasharray:5 4"/><text class="t" x="${W-r-3}" y="${Y(hit)-4}" font-size="11" text-anchor="end" stroke-width="3">design hit ${hit} lb</text>`;
+  const cv=an.pts[Math.round(Math.min(cur,lim)*2)]||an.pts[0];
+  s+=`<circle cx="${X(cv[0])}" cy="${Y(cv[1])}" r="4.5" style="fill:var(--sheet);stroke:var(--accent);stroke-width:2"/>`;
+  s+=`<text class="t tm" x="${l}" y="${H-0.5}" font-size="10.5" stroke-width="0" text-anchor="start">deflection from rest · lb at the strike point</text>`;
+  return s+'</svg>';
+}
+
+/* ---------- joint drawings ---------- */
+function jointSection(){
+  const D=P.jBolt,tp=P.jPt,ex=P.jExp,v=P.jVar,FS=.26,SW=.025;
+  const fw={no:2,t:.06,hh:D*1.5,cls:'steel'},ny={no:4,t:.06,hh:D*1.15,cls:'nylon'},pl={no:3,t:tp,hh:1.6,cls:'plate'};
+  const L=v==='C'?[fw,pl,ny,{no:5,t:tp,hh:1.3,cls:'plate2'},{no:7,t:1.5,hh:D/2+.11,cls:'steel',bore:D},{no:5,t:tp,hh:1.3,cls:'plate2'},ny,pl,fw]
+    :[fw,pl,ny,{no:5,t:1.5,hh:1.9,cls:'wood',bore:D+.125,liner:v==='A'?'bronze':'steel',lip:v==='B'?.07:0},ny,pl,fw];
+  L.push({no:6,t:.45,hh:D*.85,cls:'steel'});
+  const gap=ex*.55;let x=0,s='',bal='',pbx=-9;
+  const stack=L.reduce((a,p)=>a+p.t,0),hx=-.32-ex*1.7;
+  s+=`<path class="cl" stroke-width=".02" stroke-dasharray=".25 .08 .06 .08" d="M-2.4,0H13.2"/>`;
+  s+=`<rect class="steel" stroke-width="${SW}" x="${r2(hx)}" y="${-D*.85}" width=".32" height="${D*1.7}"/><rect class="steel" stroke-width="${SW}" x="${r2(hx+.32)}" y="${-D/2}" width="${r2(stack+.15)}" height="${D}"/>`;
+  const balloon=(cx,py,no)=>{const bx=Math.max(cx,pbx+.58);pbx=bx;return `<path class="dimn" stroke-width=".02" d="M${r2(cx)},${r2(py)}L${r2(bx)},-2.55"/><circle class="hole" stroke-width=".03" cx="${r2(bx)}" cy="-2.8" r=".25"/>`+txt([bx,-2.71],no,FS,{bold:1});};
+  bal+=balloon(hx+.16,-D*.85,1);
+  for(const p of L){const bo=(p.bore||D+.03)/2;
+    s+=`<rect class="${p.cls}" stroke-width="${SW}" x="${r2(x)}" y="${-p.hh}" width="${p.t}" height="${r2(p.hh-bo)}"/><rect class="${p.cls}" stroke-width="${SW}" x="${r2(x)}" y="${r2(bo)}" width="${p.t}" height="${r2(p.hh-bo)}"/>`;
+    if(p.liner){const lx=x-p.lip,lw=p.t+2*p.lip;for(const y of [-bo,D/2])s+=`<rect class="${p.liner}" stroke-width="${SW}" x="${r2(lx)}" y="${r2(y)}" width="${r2(lw)}" height="${r2(bo-D/2)}"/>`;}
+    bal+=balloon(x+p.t/2,-p.hh,p.no);x+=p.t+gap;}
+  $('jsec').innerHTML=`<svg class="big" viewBox="-2.6 -3.4 16 5.8" role="img" aria-label="Section through the pivot showing every part on the bolt, in order">${s}${bal}</svg>`;
+  const b=D===.375?'3/8':D===.5?'1/2':'5/8',len=frac(Math.ceil((stack+.1)*2)/2);
+  const rows={
+    A:[[1,'Hex bolt, pivot',`${b} × ${len}`,1],[2,'Fender washer',b,2],[3,'Side plate, on the upper arm',`${frac(P.jPl)} × ${frac(P.jPw)} × ${frac(tp)}`,2],[4,'Nylon washer',b,2],[5,'Forearm end with bronze bushing',`bushing ${b} bore × 1 1/2 long`,1],[6,'Nyloc nut, snug only',b,1]],
+    B:[[1,'Hex bolt, pivot',`${b} × ${len}`,1],[2,'Fender washer',b,2],[3,'Side plate, on the upper arm',`${frac(P.jPl)} × ${frac(P.jPw)} × ${frac(tp)}`,2],[4,'Nylon washer, around the sleeve',`to fit the sleeve`,2],[5,'Forearm end, bored for a steel sleeve',`sleeve ${b} bore × 1 5/8 long`,1],[6,'Nyloc nut, done up tight on the sleeve',b,1]],
+    C:[[1,'Hex bolt, pivot',`${b} × ${len}`,1],[2,'Fender washer',b,2],[3,'Outer plate, on the upper arm over packers',`${frac(P.jPl)} × ${frac(P.jPw)} × ${frac(tp)}`,2],[4,'Nylon washer',b,2],[5,'Inner plate, on the forearm',`about 8 × 3 × ${frac(tp)}`,2],[7,'Spacer sleeve between the inner plates',`${b} bore × 1 1/2 long`,1],[6,'Nyloc nut, done up tight on the sleeve',b,1]]}[v];
+  $('jtab').innerHTML='<tr><th>No.</th><th>Part</th><th>Size</th><th>Qty</th></tr>'+rows.map(r=>`<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
+  $('jcap').textContent={A:'A. The bolt is the axle and turns in a bushing pressed into the wood. The nut can only be snug, so the fork stays loose and the nut works itself over time.',
+    B:'B. A steel sleeve a hair longer than the forearm is thick. The bolt clamps the two plates hard onto the sleeve and the forearm turns on the sleeve. Nothing rotates against the nut, and the fork is rigid.',
+    C:'C. Each segment carries its own pair of plates and the pivot passes only through plates and a spacer. The wood is held by bolts set well back from its end, so the pivot cannot split it.'}[v];
+}
+function jointFace(K){
+  const w=3.5,D=P.jBolt,th0=K.EJ.th0,lim=K.EJ.lim,e=P.jE,ov=P.jPl/2,fixed=P.jPl-ov,hw=P.jPw/2,rs=P.jRs,pad=.5,FS=.42,SW=.045,Lt=8.5;
+  const pt=(t,r,o=0)=>[e+r*Math.cos(t)-o*Math.sin(t),-(r*Math.sin(t)+o*Math.cos(t))];
+  const stops=P.eMode==='stop'?[[th0,1,'rest stop'],[th0-lim,-1,'limit stop']]:[[lim,1,'limit stop'],[-lim,-1,'limit stop']];
+  const sp=stops.map(([t,sg,nm])=>({p:pt(t,rs,sg*(w/2+pad)),nm}));
+  const margin=Math.min(...sp.map(q=>Math.min(ov-q.p[0],hw-Math.abs(q.p[1]))))-pad;
+  const x0=-fixed-3.2,x1=Math.max(ov,e+Lt)+1.2,yh=Math.max(hw+2.4,6.6);
+  const tongue=(t,ghost)=>{const a=pt(t,v==='C'?2:0),b=pt(t,Lt);
+    if(ghost)return `<path class="ghost" stroke-width=".06" stroke-dasharray=".3 .2" d="M${pp(pt(t,0,w/2))}L${pp(pt(t,Lt,w/2))}M${pp(pt(t,0,-w/2))}L${pp(pt(t,Lt,-w/2))}"/>`;
+    return (v==='C'?'':`<circle class="wood" stroke-width="${SW}" cx="${e}" cy="0" r="${w/2}"/>`)+bar(a,b,w,'wood',SW)+(v==='C'?'':`<circle cx="${e}" cy="0" r="${w/2-.04}" style="fill:var(--wood)"/>`)
+      +(v==='C'?`<g opacity=".8">${bar(pt(t,-1.4),pt(t,6.6),3,'plate2',SW)}</g>`+[3.4,5.6].map(r=>`<circle class="inkf" cx="${r2(pt(t,r)[0])}" cy="${r2(pt(t,r)[1])}" r=".19"/>`).join(''):'');};
+  const v=P.jVar;
+  let s=`<svg class="big" viewBox="${r2(x0)} ${-yh} ${r2(x1-x0)} ${2*yh}" role="img" aria-label="Face view of the elbow fork joint with plate, pivot, fixing bolts and stop bolts">`;
+  s+=`<rect class="wood" stroke-width="${SW}" x="${r2(x0-1)}" y="${-w/2}" width="${r2(-x0+1)}" height="${w}"/>`;
+  s+=tongue(th0-(P.eMode==='stop'?lim:lim),true)+(P.eMode==='pair'?tongue(lim,true):'')+tongue(th0,false);
+  s+=`<rect class="plate" stroke-width="${SW*1.4}" x="${-fixed}" y="${-hw}" width="${P.jPl}" height="${P.jPw}" rx=".3" opacity=".42"/><rect class="ln" stroke-width="${SW*1.4}" x="${-fixed}" y="${-hw}" width="${P.jPl}" height="${P.jPw}" rx=".3"/>`;
+  for(const [bx,by] of [[-fixed*.28,.85],[-fixed*.75,-.85]])s+=`<circle class="steel" stroke-width="${SW}" cx="${r2(bx)}" cy="${by}" r=".34"/><circle class="inkf" cx="${r2(bx)}" cy="${by}" r=".13"/>`;
+  s+=`<circle class="steel" stroke-width="${SW}" cx="${e}" cy="0" r="${D*1.5}"/><circle class="inkf" cx="${e}" cy="0" r="${D/2}"/>`;
+  for(const q of sp)s+=`<circle class="rubber" cx="${r2(q.p[0])}" cy="${r2(q.p[1])}" r="${pad}"/><circle class="hole" stroke-width="${SW}" cx="${r2(q.p[0])}" cy="${r2(q.p[1])}" r=".19"/>`+txt([q.p[0],q.p[1]+(q.p[1]<0?-.75:1.05)],q.nm,FS,{cls:'ta'});
+  s+=dim([-fixed,hw],[ov,hw],1.1,`plate ${frac(P.jPl)}`,FS,SW)+dim([-fixed,hw],[-fixed,-hw],1,`${frac(P.jPw)}`,FS,SW)+dim([0,-hw],[e,-hw],-.9,`${frac(e)}`,FS,SW);
+  s+=`<path class="dimn" stroke-width="${SW}" d="M0,${-hw-.4}V${-w/2}"/>`;
+  s+=txt([x0+1.6,-w/2-.35],'upper arm',FS,{cls:'tm'})+txt(pt(th0,Lt-1.6,0).map((c,i)=>i?c+.15:c),'forearm',FS,{cls:'tm',rot:-th0*r2d});
+  $('jface').innerHTML=s+'</svg>';
+  return{margin,gap:e-w/2,endD:(w/2)/(D+.125),plateEdge:(ov-e)/D};
+}
+
+/* ---------- shoulder ---------- */
+function shoulder(K){
+  const R=P.shR,pin=P.shPin,tA=P.stock==='4x4'?3.5:1.5,FS=.42,SW=.045,hz=Math.max(R*Math.sin(P.shSpan*d2r)+1.3,2.6);
+  const angs=[];for(let a=-Math.floor(P.shSpan/P.shStep+1e-9)*P.shStep;a<=P.shSpan+1e-9;a+=P.shStep)angs.push(a);
+  const x0=-6.3,x1=Math.max(R+3.4,11.5),yh=Math.max(hz+1.4,7.2);
+  let s=`<svg class="big" viewBox="${x0} ${-yh} ${x1-x0} ${2*yh}" role="img" aria-label="Shoulder plate with pivot hole and an arc of pin holes for guard positions">`;
+  s+=`<rect class="wall" x="-5.2" y="${-yh}" width="3.5" height="${2*yh}"/>`+txt([-3.45,-yh+.7],'post',FS,{cls:'tm'});
+  const a=P.alpha*d2r,dir=[Math.cos(a),-Math.sin(a)];
+  s+=`<circle class="wood" stroke-width="${SW}" cx="0" cy="0" r="${tA/2}"/>`+bar([0,0],[dir[0]*10.5,dir[1]*10.5],tA,'wood',SW)+`<circle cx="0" cy="0" r="${tA/2-.04}" style="fill:var(--wood)"/>`;
+  s+=`<rect class="plate" stroke-width="${SW*1.4}" x="-5" y="${-hz}" width="${R+6.3}" height="${2*hz}" rx=".3" opacity=".4"/><rect class="ln" stroke-width="${SW*1.4}" x="-5" y="${-hz}" width="${R+6.3}" height="${2*hz}" rx=".3"/>`;
+  for(const [lx,ly] of [[-4.3,-hz+.9],[-2.4,hz-.9],[-4.3,hz-.9],[-2.4,-hz+.9]])s+=`<circle class="steel" stroke-width="${SW}" cx="${lx}" cy="${r2(ly)}" r=".28"/>`;
+  s+=`<path class="cl" stroke-width=".03" stroke-dasharray=".3 .1 .08 .1" fill="none" d="M${r2(R*Math.cos(P.shSpan*d2r))},${r2(R*Math.sin(P.shSpan*d2r))}A${R},${R} 0 0 0 ${r2(R*Math.cos(P.shSpan*d2r))},${r2(-R*Math.sin(P.shSpan*d2r))}"/>`;
+  for(const g of angs){const t=g*d2r,c=[R*Math.cos(t),-R*Math.sin(t)],on=Math.abs(g-P.alpha)<1e-6;
+    s+=`<circle class="${on?'acc':'hole'}" stroke-width="${SW}" cx="${r2(c[0])}" cy="${r2(c[1])}" r="${pin/2+(on?.08:0)}"/>`+txt([(R+1.15)*Math.cos(t),-(R+1.15)*Math.sin(t)+.14],(g>0?'+':'')+g+'°',FS*.92,{cls:on?'ta':'tm',bold:on});}
+  s+=`<circle class="steel" stroke-width="${SW}" cx="0" cy="0" r="${P.jBolt*1.5}"/><circle class="inkf" cx="0" cy="0" r="${P.jBolt/2}"/>`;
+  s+=dim([0,hz],[R,hz],.9,`pin radius ${frac(R)}`,FS,SW)+dim([-5,-hz],[R+1.3,-hz],-.9,`plate ${frac(R+6.3)} × ${frac(2*hz)}`,FS,SW);
+  $('shd').innerHTML=s+'</svg>';
+  return{web:2*R*Math.sin(P.shStep*d2r/2)-pin,n:angs.length,plateL:R+6.3,plateH:2*hz};
+}
+
+/* ---------- render ---------- */
+let LIST='';
+function render(){
+  syncControls();
+  const K=kin(P.eDef,P.wDef),R=kin(0,0),C=[];
+  armViews(K,R);
+  const lv=(ok,warn)=>ok?'ok':warn?'warn':'bad';
+  // elbow
+  const eA=analyse(d=>K.EJ.tau(K.EJ.th0-d)/K.leverE,P.eLim,P.hit),e0=K.EJ.one(K.EJ.th0,1);
+  $('chE').innerHTML=chart(eA,P.eDef,P.eLim,P.hit);
+  const under=(a,lim)=>a.brk>=P.hit?'does not move':a.under!==null?fx(a.under,0)+'°':'onto the stop';
+  $('tE').innerHTML=tile('Starts to move at',fx(Math.max(0,eA.brk))+' lb',P.eMode==='pair'?'no preload in a pair':`preload ${fx(e0.tau,0)} in·lb`)
+    +tile('Holding 10°',fx(eA.at10)+' lb')+tile(`At the ${P.eLim}° stop`,fx(Math.max(0,eA.atLim))+' lb')
+    +tile('Design hit moves it',under(eA,P.eLim),eA.under===null&&eA.brk<P.hit?`${fx(P.hit-Math.max(0,eA.atLim),0)} lb left for the stop`:'')
+    +tile('Stretch at the stop',fx(K.EJ.stMax,2)+' in',`safe ${P.eMax} in`,lv(K.EJ.stMax<=P.eMax,K.EJ.stMax<=P.eMax*1.15))
+    +tile('Chain or turnbuckle',K.EJ.link>=0?fx(K.EJ.link,2)+' in':'none fits',`anchors ${fx(K.EJ.Lrest,2)} in apart`,lv(K.EJ.link>=0));
+  // wrist
+  const wA=analyse(p=>K.tot(K.thq-p)/K.leverW,P.wLim,P.hit),sag=-K.thq*r2d,wg=-K.tg(0),wLimSt=K.WJ.stMax;
+  $('chW').innerHTML=chart(wA,P.wDef,P.wLim,P.hit);
+  $('tW').innerHTML=tile('Sag under the sword',fx(Math.max(0,sag))+'°',`sword moment ${fx(wg,0)} in·lb`,lv(sag<5,sag<12))
+    +tile('Starts to move at',fx(Math.max(0,wA.brk))+' lb',P.wMode==='pair'?'no preload in a pair':'')
+    +tile('Holding 10° more',fx(wA.at10)+' lb')+tile(`At the ${P.wLim}° stop`,fx(Math.max(0,wA.atLim))+' lb')
+    +tile('Design hit moves it',under(wA,P.wLim))
+    +tile('Stretch at the stop',fx(wLimSt,2)+' in',`safe ${P.wMax} in`,lv(wLimSt<=P.wMax,wLimSt<=P.wMax*1.15))
+    +tile('Chain or turnbuckle',K.WJ.link>=0?fx(K.WJ.link,2)+' in':'none fits',`anchors ${fx(K.WJ.Lrest,2)} in apart`,lv(K.WJ.link>=0));
+  // whole arm
+  const rho=P.stock==='4x4'?.22:.108,parts=[[rho*P.Lu,add(K.S,K.u,P.Lu/2)],[rho*P.Lf,add(K.E,K.f,P.Lf/2)],[.05*P.Lc,add(K.W,K.c,P.Lc/2)],[1.5,K.E],[1.5,K.W],[P.sWt,K.cog]];
+  const wt=parts.reduce((a,p)=>a+p[0],0),Ms=parts.reduce((a,p)=>a+p[0]*(p[1][0]-K.S[0]),0),leverS=dist(K.strikeP,K.S);
+  const pinStatic=Ms/P.shR,pinHit=P.hit*leverS/P.shR,bearLen=P.stock==='4x4'?3.5:3.5,bear=pinHit/(P.shPin*bearLen);
+  $('tA').innerHTML=tile('Tip from the wall',fx(K.tip[0],0)+' in')+tile('Tip height',fx(K.tip[2],0)+' in')+tile('Cross height',fx(K.cross[2],0)+' in')
+    +tile('Arm and sword weight',fx(wt)+' lb','wood, joints, sword')+tile('Moment at the shoulder',fx(Ms,0)+' in·lb','static')
+    +tile('Lever, strike point to shoulder',fx(leverS,0)+' in',`${fx(leverS/P.shR,0)}× the pin radius`);
+  // joint
+  jointSection();const J=jointFace(K);
+  const stopLoad=Math.max(0,P.hit-Math.max(0,eA.atLim))*K.leverE/P.jRs,cA=P.jVar==='C';
+  $('tJ').innerHTML=tile('Stop bolt load, design hit',eA.under!==null||eA.brk>=P.hit?'0 lb':fx(stopLoad,0)+' lb',eA.under!==null?'spring absorbs it':`lever ${fx(K.leverE,0)} in ÷ ${P.jRs} in`,lv(stopLoad<400,stopLoad<900))
+    +tile('Stop bolts inside the plate',fx(J.margin,2)+' in','edge margin, want 0.75',lv(J.margin>=.75,J.margin>=.4))
+    +tile('Swing clearance',fx(J.gap,2)+' in','forearm end to upper arm',lv(J.gap>=.12,J.gap>=0))
+    +(cA?tile('Pivot in wood','none','plates carry it','ok'):tile('Wood beyond the pivot hole',fx(J.endD,1)+' × hole','want 4 × or more',lv(J.endD>=4,J.endD>=2.5)));
+  // shoulder
+  const Sh=shoulder(K),cover=(1.5-P.shPin)/2;
+  $('tS').innerHTML=tile('Holes',Sh.n+'',`every ${P.shStep}°`)+tile('Wood between holes',fx(Sh.web,2)+' in',`want ${fx(1.5*P.shPin,2)} or more`,lv(Sh.web>=1.5*P.shPin,Sh.web>=P.shPin))
+    +tile('Pin load, static',fx(pinStatic,0)+' lb')+tile('Pin load, design hit',fx(pinHit,0)+' lb','if every joint is on its stop',lv(bear<1500,bear<3000))
+    +tile('Bearing on the arm',fx(bear,0)+' psi','softwood: keep under 1500',lv(bear<1500,bear<3000));
+  // checks
+  if(P.eMode==='stop'){
+    if(e0.tau<=1)C.push(['bad',`Elbow spring has almost no leverage at rest (line of pull passes ${fx(Math.abs(e0.arm),2)} in from the pivot). Add anchor standoff or rest bend.`]);
+    else C.push([eA.brk>=3?'ok':'warn',`Elbow holds its stop until ${fx(eA.brk)} lb at the strike point${eA.brk<3?'. That is very little: a light tap swings the whole arm':''}.`]);
+  }else C.push(['warn','Elbow on an opposed pair has no preload, so any touch moves the whole arm and it rings after a hit.']);
+  if(eA.over!==null)C.push(['bad',`Elbow spring goes over centre at ${fx(eA.over,0)}° of deflection: past that it pulls the forearm the wrong way and the arm flops. Add standoff, add rest bend or lower the stop limit.`]);
+  if(K.EJ.stMax>P.eMax)C.push(['bad',`Elbow spring stretches ${fx(K.EJ.stMax,2)} in at the stop, past its ${P.eMax} in safe stretch.`]);
+  if(K.EJ.link<0)C.push(['bad','Elbow spring is longer than the gap between its anchors. Move the anchors apart or use a shorter spring.']);
+  if(P.wMode==='stop'&&sag>.2)C.push(['bad',`Wrist spring preload is less than the sword's ${fx(wg,0)} in·lb, so the blade hangs ${fx(sag,0)}° below its stop.`]);
+  else if(sag>=5)C.push([sag<12?'warn':'bad',`Wrist sags ${fx(sag,0)}° under the sword. Stiffer springs, more standoff, or one spring against a stop will hold the guard.`]);
+  else C.push(['ok',`Wrist holds the guard within ${fx(Math.max(0,sag),1)}° under the sword's weight.`]);
+  if(wLimSt>P.wMax)C.push(['bad',`Wrist spring stretches ${fx(wLimSt,2)} in at the stop, past its ${P.wMax} in safe stretch.`]);
+  if(K.WJ.link<0)C.push(['bad','Wrist spring is longer than the gap between its anchors.']);
+  if(wA.over!==null)C.push(['bad',`Wrist spring loses its pull at ${fx(wA.over,0)}° of deflection.`]);
+  if(P.stock==='2x4')C.push(['warn','With flat 2x4s, the shoulder and wrist bolts run edgewise through 1 1/2 in of wood, leaving about 1/2 in of cover each side. Use 4x4 (or two 2x4s glued) so every pivot has full wood around it.']);
+  else C.push(['ok','Square stock gives every pivot and the shoulder pin full wood cover in both planes.']);
+  if(!cA&&J.endD<4)C.push([J.endD>=2.5?'warn':'bad',`Pivot hole sits ${fx(J.endD,1)} hole diameters from the rounded forearm end; side hits can split it out. Glue plywood cheeks on the forearm end, or use pivot type C.`]);
+  if(P.jVar==='A')C.push(['warn','Pivot type A leaves the nut only snug. Type B clamps a sleeve instead, which stays tight and stiffens the fork.']);
+  if(J.margin<.75)C.push([J.margin>=.4?'warn':'bad','A stop bolt sits too close to the plate edge. Widen or lengthen the plate, or bring the stops in.']);
+  if(J.gap<.12)C.push(['bad','The rounded forearm end rubs the upper arm. Move the pivot further past the upper arm end.']);
+  if(eA.under===null&&eA.brk<P.hit)C.push([stopLoad<400?'ok':stopLoad<900?'warn':'bad',`A ${P.hit} lb hit bottoms the elbow and puts about ${fx(stopLoad,0)} lb on the limit stop. Stops further from the pivot, or a stiffer spring, cut that.`]);
+  if(Sh.web<1.5*P.shPin)C.push(['warn','Shoulder pin holes are close together. Use a larger arc radius or wider spacing.']);
+  if(bear>=1500)C.push([bear<3000?'warn':'bad',`With everything on its stops a ${P.hit} lb hit puts ${fx(pinHit,0)} lb on the shoulder pin. A larger pin radius lowers it in proportion.`]);
+  if(P.Lc<P.g0+P.sHandle)C.push(['warn',`The carrier is shorter than the handle (${fx(P.g0+P.sHandle)} in needed for both U-bolts).`]);
+  const ord={bad:0,warn:1,ok:2};C.sort((a,b)=>ord[a[0]]-ord[b[0]]);
+  $('checks').innerHTML=C.map(c=>`<li><span class="pill ${c[0]}">${c[0]==='bad'?'Fix':c[0]==='warn'?'Watch':'OK'}</span><span class="txt">${c[1]}</span></li>`).join('');
+  // parts
+  const sec=P.stock==='4x4'?'4x4':'2x4',b=P.jBolt===.375?'3/8':P.jBolt===.5?'1/2':'5/8',nS=K.EJ.sides.length+K.WJ.sides.length;
+  const cut=[['Upper arm',sec,frac(P.Lu+1.75-P.jE),1],['Forearm',sec,frac(P.Lf+1.75-P.jE),1],['Sword carrier','2x2',frac(P.Lc+1.75),1],
+    ['Elbow plates',`${frac(P.jPt)} ply or steel`,`${frac(P.jPl)} × ${frac(P.jPw)}`,2],['Wrist plates',`${frac(P.jPt)} ply or steel`,`${frac(P.jPl)} × ${frac(P.jPw)}`,2],
+    ['Shoulder plates',`${frac(P.jPt)} ply or steel`,`${frac(Sh.plateL)} × ${frac(Sh.plateH)}`,2]];
+  const hwl=[[`Pivot bolts ${b} in, with nyloc nuts`,3],[`Fender washers ${b} in`,6],[`Nylon washers ${b} in`,6],
+    [P.jVar==='A'?`Bronze bushings ${b} in bore`:`Steel sleeves ${b} in bore`,3],['Plate fixing bolts 3/8 in, with washers and nuts',4],
+    ['Stop bolts 3/8 in with rubber hose sleeves',(P.eMode==='stop'?2:2)+(P.wMode==='stop'?2:2)],
+    [`Extension springs, elbow: ${P.ek} lb/in, ${P.eL0} in free`,K.EJ.sides.length],[`Extension springs, wrist: ${P.wk} lb/in, ${P.wL0} in free`,K.WJ.sides.length],
+    ['Eye bolts 5/16 in, through-bolted',nS*2],[`Turnbuckles or chain, elbow ${fx(Math.max(0,K.EJ.link),1)} in, wrist ${fx(Math.max(0,K.WJ.link),1)} in`,nS],
+    [`Shoulder pin ${P.shPin===.375?'3/8':'1/2'} in, hitch pin or bolt`,1],['Lag screws 3/8 × 3 in for the shoulder plates',8],['U-bolts to fit the handle, with rubber strip',2]];
+  $('cut').innerHTML='<tr><th>Piece</th><th>Stock</th><th>Size, in</th><th>Qty</th></tr>'+cut.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
+  $('hw').innerHTML='<tr><th>Hardware</th><th>Qty</th></tr>'+hwl.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('');
+  LIST='CUT LIST (inches)\n'+cut.map(r=>`${r[3]} × ${r[0]}: ${r[1]}, ${r[2]}`).join('\n')+'\n\nHARDWARE\n'+hwl.map(r=>`${r[1]} × ${r[0]}`).join('\n');
+  try{localStorage.setItem('sparring-arm-v1',JSON.stringify(P));}catch(e){}
+}
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(LIST);b.textContent='Copied';}catch(e){b.textContent='Copy was blocked';}setTimeout(()=>b.textContent='Copy list as text',1600);});
+$('reset').addEventListener('click',()=>{P={...DEF};render();});
+function start(d){
+  let saved={};try{saved=JSON.parse(localStorage.getItem('sparring-arm-v1')||'{}');}catch(e){}
+  for(const k in DEF){const v=(d&&d.P&&k in d.P)?d.P[k]:saved[k];if(typeof v===typeof DEF[k])P[k]=v;}
+  build();render();
+}
+window.claude?.hot?.snapshot?.(()=>({P}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
