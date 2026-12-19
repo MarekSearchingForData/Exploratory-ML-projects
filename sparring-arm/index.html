@@ -200,7 +200,7 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowra
 'use strict';
 const $=id=>document.getElementById(id);
 const d2r=Math.PI/180,r2d=180/Math.PI;
-const DEF={guard:'pflug',gam:50,rMode:'sprung',rSet:0,rPos:8.5,rr:3.5,rk:30,rLim:45,rAx:1.05,rDef:0,stock:'box',H:50,s0:4,alpha:-30,Lu:15,Lf:15,Lc:14,
+const DEF={guard:'pflug',gam:50,rMode:'none',rSet:0,rPos:8.5,rr:3.5,rk:30,rLim:45,rAx:1.05,rDef:0,stock:'box',H:50,s0:4,alpha:-30,Lu:15,Lf:15,Lc:14,
   sword:'feder',sLen:52,sHandle:13,sWt:3.3,sCog:3,g0:1,strike:18,hit:60,
   eMode:'pair',eBend:20,ea:7.5,eb:7.5,eh:3.5,ek:60,eL0:6,eFi:4,ex0:1.5,eMax:5,eLim:45,eDef:0,
   wMode:'flex',wKb:8,wa:4,wb:4,wh:3.5,wk:40,wL0:4,wFi:4,wx0:0.5,wMax:4,wLim:45,wDef:0,
@@ -225,7 +225,7 @@ const springCtl=p=>[
   [p+'Max','Spring safe stretch',1,10,.25,'in'],[p+'Lim','Stop limit',15,45,1,'°']];
 const GROUPS={
  ctlArm:[
-  ['Pose',[['guard','Guard',[['pflug','Pflug'],['langort','Langort'],['ochs','Ochs'],['alber','Alber'],['custom','Custom']]],['gam','Blade angle above the forearm',-90,90,5,'°'],['rSet','Roll set position',-90,90,15,'°'],['alpha','Shoulder pin position',-45,45,15,'°'],['eDef','Push the elbow sideways',0,45,1,'°'],['wDef','Push the wrist down',0,45,1,'°'],['rDef','Twist the forearm',-45,45,1,'°']]],
+  ['Pose',[['guard','Guard',[['pflug','Pflug'],['langort','Langort'],['ochs','Ochs'],['alber','Alber'],['custom','Custom']]],['gam','Blade angle above the forearm',-90,90,5,'°'],['rSet','Roll set (or sword clamp) position',-90,90,15,'°'],['alpha','Shoulder pin position',-45,45,15,'°'],['eDef','Push the elbow sideways',0,45,1,'°'],['wDef','Push the wrist down',0,45,1,'°'],['rDef','Twist the forearm',-45,45,1,'°']]],
   ['Geometry',[['stock','Arm stock',[['box','Box beam: two 1x3s on spacer blocks, 1.1 lb/ft'],['2x3','2x3 laid flat, 0.9 lb/ft'],['2x2','2x2, 0.55 lb/ft'],['alu','Aluminium tube 1 1/4 sq, 1/8 wall, 0.65 lb/ft'],['2x4','2x4 laid flat, 1.3 lb/ft'],['4x4','4x4, 2.6 lb/ft']]],
     ['H','Shoulder pivot above floor',30,72,1,'in'],['s0','Pivot out from wall',2,10,.5,'in'],
     ['Lu','Upper arm, pivot to pivot',8,24,.5,'in'],['Lf','Forearm, pivot to pivot',8,24,.5,'in'],['Lc','Sword carrier',8,20,.5,'in']]],
@@ -296,7 +296,7 @@ function kin(eDef,wDef,rDef){
   if(P.wMode==='flex'){WJ.tau=th=>-P.wKb*th*r2d;WJ.sides=[];}
   const the=EJ.th0-eDef*d2r;
   const f=comb(u,Math.cos(the),Y,Math.sin(the)),fp=comb(u,-Math.sin(the),Y,Math.cos(the)),m=cross3(f,n);
-  const dcog=P.g0+P.sHandle+P.sCog,gam=P.gam*d2r,st=0.25*d2r,Kr=2*P.rk*P.rr*P.rr;
+  const dcog=P.g0+P.sHandle+P.sCog,gam=P.gam*d2r,st=0.25*d2r,flexRoll=P.wMode==='flex'&&P.rMode==='none',Kr=flexRoll?1.15*P.wKb*r2d:2*P.rk*P.rr*P.rr;
   const wrist=rho=>{
     const n2=comb(n,Math.cos(rho),m,Math.sin(rho));
     const tg=th=>-P.sWt*dcog*(n2[2]*Math.cos(th+gam)-f[2]*Math.sin(th+gam)),tot=th=>WJ.tau(th)+tg(th);
@@ -308,9 +308,9 @@ function kin(eDef,wDef,rDef){
     }
     const thw=Math.max(-WJ.lim,thq-wDef*d2r),a=thw+gam;
     return{n2,tg,tot,thq,thw,c:comb(f,Math.cos(a),n2,Math.sin(a)),cp:comb(f,-Math.sin(a),n2,Math.cos(a))};};
-  const set=P.rMode==='none'?0:P.rSet*d2r,rl=P.rLim*d2r,cl=v=>Math.max(-rl,Math.min(rl,v));
+  const set=P.rMode==='none'&&!flexRoll?0:P.rSet*d2r,rl=P.rLim*d2r,cl=v=>Math.max(-rl,Math.min(rl,v));
   let del=0,rho=set,w=wrist(set);
-  if(P.rMode==='sprung')for(let i=0;i<10;i++){const t=cross3(w.c,[0,0,-P.sWt*dcog]);
+  if(P.rMode==='sprung'||flexRoll)for(let i=0;i<10;i++){const t=cross3(w.c,[0,0,-P.sWt*dcog]);
     del=.5*del+.5*cl((t[0]*f[0]+t[1]*f[1]+t[2]*f[2])/Kr);rho=set+cl(del+rDef*d2r);w=wrist(rho);}
   const {n2,c,cp,thq,thw,tg,tot}=w;
   const S=[P.s0,0,P.H],E=add(S,u,P.Lu),W=add(E,f,P.Lf);
@@ -319,7 +319,7 @@ function kin(eDef,wDef,rDef){
   const wb=comb(f,Math.cos(thw),n2,Math.sin(thw)),wbp=comb(f,-Math.sin(thw),n2,Math.cos(thw));
   const wSpr=WJ.sides.map(s=>({a0:add(W,f,-P.wa),b0:add(W,wb,P.wb),A:add(add(W,f,-P.wa),n2,s*P.wh),B:add(add(W,wb,P.wb),wbp,s*P.wh)}));
   return{u,n,m,n2,f,fp,c,cp,S,E,W,Cend:add(W,c,P.Lc),pommel:add(W,c,P.g0),cross,tip:add(W,c,P.g0+P.sLen),cog:add(W,c,dcog),strikeP,
-    EJ,WJ,eSpr,wSpr,thq,thw,the,tg,tot,dcog,leverE:dist(strikeP,E),leverW,rho,del,Kr,Rj:add(E,f,P.rPos),leverR:leverW*Math.abs(Math.sin(thw+gam))};
+    EJ,WJ,eSpr,wSpr,thq,thw,the,tg,tot,dcog,leverE:dist(strikeP,E),leverW,rho,del,Kr,flexRoll,Rj:add(E,f,P.rPos),leverR:leverW*Math.abs(Math.sin(thw+gam))};
 }
 function analyse(hold,limDeg,hit){
   const pts=[];for(let d=0;d<=limDeg+1e-9;d+=0.5)pts.push([d,hold(d*d2r)]);
@@ -485,7 +485,7 @@ function jointFace(K){
 
 /* ---------- roll joint ---------- */
 function rollDraw(K){
-  if(P.rMode==='none'){$('rsec').innerHTML='<p class="hint">No roll joint in this design. Turn it on under Forearm roll in the first section.</p>';return;}
+  if(P.rMode==='none'){$('rsec').innerHTML='<p class="hint">No separate roll joint in this design. With an antenna-spring wrist the spring itself twists; the fixed roll for a guard is set by how the sword is clamped in the carrier. Turn a roll joint on under Forearm roll in the first section.</p>';return;}
   const tE=SK().t,tS=tE<P.rAx+1?3.5:tE,od=P.rAx,bl=Math.max(2,P.Lf-P.rPos-P.jE),FS=.42,SW=.045,x1=.5+bl,rr=P.rr,cx=x1+rr+7.5,rho=K.rho,lim=P.rLim*d2r;
   const R=(c,x,y,w,h,o='')=>`<rect class="${c}" stroke-width="${SW}" x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" ${o}/>`;
   const top=Math.max(rr+1.6,tS/2+1.6),bot=Math.max(tS/2+3,rr*.3+3);
@@ -554,20 +554,20 @@ function render(){
     +(flex?tile('Sideways and twist','same spring','gives in every direction'):tile('Stretch at the stop',fx(wLimSt,2)+' in',`safe ${P.wMax} in`,lv(wLimSt<=P.wMax,wLimSt<=P.wMax*1.15))
     +tile('Chain or turnbuckle',K.WJ.link>=0?fx(K.WJ.link,2)+' in':'none fits',`anchors ${fx(K.WJ.Lrest,2)} in apart`,lv(K.WJ.link>=0)));
   // roll
-  const rollOn=P.rMode!=='none',spr=P.rMode==='sprung',bl=P.Lf-P.rPos-P.jE,twist=P.hit*K.leverR/K.Kr*r2d,tS=SK().t,thin=tS<P.rAx+1;
-  $('tRoll').innerHTML=!rollOn?tile('Roll joint','none','forearm is one piece'):
-    tile('Rolled now',fx(K.rho*r2d,0)+'°',P.rMode==='lock'?'locked':'set '+P.rSet+'°')
-    +(spr?tile('Sword weight twists it',fx(Math.abs(K.del*r2d),1)+'°','',lv(Math.abs(K.del*r2d)<5,Math.abs(K.del*r2d)<12))+tile('Roll stiffness',fx(K.Kr*d2r,1)+' in·lb/°',`2 springs on a ${P.rr} in lever`):'')
+  const rollOn=P.rMode!=='none',fr=K.flexRoll,spr=P.rMode==='sprung'||fr,bl=P.Lf-P.rPos-P.jE,twist=P.hit*K.leverR/K.Kr*r2d,tS=SK().t,thin=tS<P.rAx+1;
+  $('tRoll').innerHTML=!rollOn&&!fr?tile('Roll joint','none','forearm is one piece'):
+    tile('Rolled now',fx(K.rho*r2d,0)+'°',P.rMode==='lock'?'locked':fr?`sword clamped at ${P.rSet}°`:'set '+P.rSet+'°')
+    +(spr?tile('Sword weight twists it',fx(Math.abs(K.del*r2d),1)+'°','',lv(Math.abs(K.del*r2d)<5,Math.abs(K.del*r2d)<12))+tile('Roll stiffness',fx(K.Kr*d2r,1)+' in·lb/°',fr?'antenna spring twisting, estimated':`2 springs on a ${P.rr} in lever`):'')
     +tile('Strike point off the forearm axis',fx(K.leverR,1)+' in','the lever a hit twists with')
     +(spr?tile('Design hit twists it',K.leverR<1?'not at all':twist>P.rLim?'onto the stop':fx(twist,0)+'°',K.leverR<1?'blade is in line':`${fx(K.Kr*d2r*10/Math.max(K.leverR,.1),1)} lb holds 10°`):'')
-    +tile('Bearing block',fx(bl,1)+' in','want 4 or more',lv(bl>=4,bl>=2.5));
+    +(rollOn?tile('Bearing block',fx(bl,1)+' in','want 4 or more',lv(bl>=4,bl>=2.5)):'');
   rollDraw(K);
-  if(rollOn){
-    if(thin)C.push(['warn',`${SK().name} is too thin to bore for the ${P.rAx} in axle. Make the bearing block from a short 4x4 offcut and glue a 4x4 end block on the elbow half for the flange (drawn that way below); this adds about 1.5 lb.`]);
-    if(P.rPos<P.eb+1||P.rPos>P.Lf-P.wa-1)C.push(['bad',`The roll joint must sit between the elbow spring anchor (${P.eb} in) and the wrist spring anchor (${fx(P.Lf-P.wa,1)} in from the elbow), with an inch to spare each side.`]);
-    if(bl<4)C.push([bl>=2.5?'warn':'bad',`The bearing block is only ${fx(bl,1)} in long, so the forearm will rock on its axle. Lengthen the forearm or move the roll joint toward the elbow.`]);
+  if(rollOn||fr){
+    if(rollOn&&thin)C.push(['warn',`${SK().name} is too thin to bore for the ${P.rAx} in axle. Make the bearing block from a short 4x4 offcut and glue a 4x4 end block on the elbow half for the flange (drawn that way below); this adds about 1.5 lb.`]);
+    if(rollOn&&(P.rPos<P.eb+1||P.rPos>P.Lf-P.wa-1))C.push(['bad',`The roll joint must sit between the elbow spring anchor (${P.eb} in) and the wrist spring anchor (${fx(P.Lf-P.wa,1)} in from the elbow), with an inch to spare each side.`]);
+    if(rollOn&&bl<4)C.push([bl>=2.5?'warn':'bad',`The bearing block is only ${fx(bl,1)} in long, so the forearm will rock on its axle. Lengthen the forearm or move the roll joint toward the elbow.`]);
     if(spr&&K.leverR<2)C.push(['warn','The blade is nearly in line with the forearm, so a hit has no lever to roll it. Supination only gives when the blade is angled off the forearm.']);
-    else if(spr)C.push([twist<=P.rLim?'ok':'warn',twist<=P.rLim?`A ${P.hit} lb hit rolls the forearm ${fx(twist,0)}° and the springs bring it back.`:`A ${P.hit} lb hit rolls the forearm onto its ${P.rLim}° stop. Stiffer roll springs or a longer lever hold more.`]);
+    else if(spr)C.push([twist<=P.rLim?'ok':'warn',twist<=P.rLim?`A ${P.hit} lb hit twists the blade ${fx(twist,0)}° and the spring brings it back.`:fr?`A ${P.hit} lb hit twists the blade more than ${P.rLim}° on the antenna spring alone. That estimate assumes twist stiffness of about 1.15 × the bending stiffness; a stiffer spring holds more.`:`A ${P.hit} lb hit rolls the forearm onto its ${P.rLim}° stop. Stiffer roll springs or a longer lever hold more.`]);
     if(spr&&Math.abs(K.del*r2d)>=5)C.push(['warn',`The sword's weight alone rolls the forearm ${fx(Math.abs(K.del*r2d),0)}° off its set position.`]);
   }
   // whole arm
@@ -634,12 +634,12 @@ function render(){
   $('cut').innerHTML='<tr><th>Piece</th><th>Stock</th><th>Size, in</th><th>Qty</th></tr>'+cut.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
   $('hw').innerHTML='<tr><th>Hardware</th><th>Qty</th></tr>'+hwl.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('');
   LIST='CUT LIST (inches)\n'+cut.map(r=>`${r[3]} × ${r[0]}: ${r[1]}, ${r[2]}`).join('\n')+'\n\nHARDWARE\n'+hwl.map(r=>`${r[1]} × ${r[0]}`).join('\n');
-  try{localStorage.setItem('sparring-arm-v2',JSON.stringify(P));}catch(e){}
+  try{localStorage.setItem('sparring-arm-v3',JSON.stringify(P));}catch(e){}
 }
 $('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(LIST);b.textContent='Copied';}catch(e){b.textContent='Copy was blocked';}setTimeout(()=>b.textContent='Copy list as text',1600);});
 $('reset').addEventListener('click',()=>{P={...DEF};render();});
 function start(d){
-  let saved={};try{saved=JSON.parse(localStorage.getItem('sparring-arm-v2')||'{}');}catch(e){}
+  let saved={};try{saved=JSON.parse(localStorage.getItem('sparring-arm-v3')||'{}');}catch(e){}
   for(const k in DEF){const v=(d&&d.P&&k in d.P)?d.P[k]:saved[k];if(typeof v===typeof DEF[k])P[k]=v;}
   build();render();
 }
