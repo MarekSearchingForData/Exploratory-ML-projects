@@ -60,6 +60,7 @@ button:hover{background:var(--ink);color:var(--sheet)}
         <h2>Controls</h2>
         <div class="f"><label for="elb">Push the elbow sideways</label><output id="o_elb"></output><input type="range" id="elb" min="-45" max="45" step="1" value="0"></div>
         <div class="f"><label for="edn">Push the elbow down</label><output id="o_edn"></output><input type="range" id="edn" min="-15" max="45" step="1" value="0"></div>
+        <div class="f"><label for="bang">Blade angle above the forearm</label><output id="o_bang"></output><input type="range" id="bang" min="0" max="90" step="15" value="30"></div>
         <div class="f"><label for="wud">Bend the wrist up or down</label><output id="o_wud"></output><input type="range" id="wud" min="-40" max="40" step="1" value="-5"></div>
         <div class="f"><label for="wlr">Bend the wrist sideways</label><output id="o_wlr"></output><input type="range" id="wlr" min="-40" max="40" step="1" value="0"></div>
         <label class="chk"><input type="checkbox" id="tags" checked> Show part numbers</label>
@@ -71,7 +72,7 @@ button:hover{background:var(--ink);color:var(--sheet)}
       </div>
     </div>
   </div>
-  <p class="lede">How it works: the elbow is a stiff antenna spring, so the forearm can give in any direction. One bicep spring runs over the top between two posts; it carries the weight of the forearm and sword and pulls the arm back into line. Slack cords either side go taut at about 45°, and a steel cable runs through each antenna spring in case a stud breaks.</p>
+  <p class="lede">How it works: the elbow is a stiff antenna spring, so the forearm can give in any direction. One bicep spring runs over the top between two posts; it carries the weight of the forearm and sword and pulls the arm back into line. Slack cords either side go taut at about 45°, and a steel cable runs through each antenna spring in case a stud breaks. The hand grips the sword just behind the cross, at right angles to the wrist spring, the way the MAC arm does; the wrist lock sets how far the blade points above the forearm.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -83,10 +84,10 @@ const PARTS=[
  [3,'Bicep spring','one extension spring over the top, with a turnbuckle'],
  [4,'Posts','hardwood uprights, about 4 in, screwed and glued on'],
  [5,'Limit cords','one each side, taut at about 45°'],
- [6,'Forearm','solid 2x3 laid flat'],
+ [6,'Forearm','solid 2x3, standing on edge'],
  [7,'Wrist antenna spring','the softer one; safety cable through the middle'],
- [8,'Sword carrier','2x2, about 14 in'],
- [9,'U-bolts','two, over rubber pads'],
+ [8,'Wrist lock','short 2x3 block beside the forearm end; one bolt with a knob sets the blade angle, one screw pins it'],
+ [9,'Hand clamp','two blocks lined with rubber, two bolts with wing nuts, gripping just behind the cross'],
  [10,'Sword','blade cut short here; it runs on about 39 in']];
 document.getElementById('legend').innerHTML=PARTS.map(p=>`<li><b>${p[0]}</b><span>${p[1]}<small>${p[2]}</small></span></li>`).join('');
 const stage=document.getElementById('stage'),$=id=>document.getElementById(id);
@@ -142,7 +143,7 @@ const hexY=(r,h,mat,x,y0,z)=>cylY(r,h,mat,x,y0,z,6);
 const upper=new THREE.Group();scene.add(upper);
 upper.add(box(14.75,2.5,1.5,M.pine,-9.625,0,0),cylX(1,.09,M.steel,-2.25,0,0),box(.75,4.25,1.5,M.oak,-6,3.375,0));
 const fore=new THREE.Group();scene.add(fore);
-fore.add(box(14.2,1.5,2.5,M.pine,7.1,0,0),cylX(1,.09,M.steel,-.09,0,0),cylX(1,.09,M.steel,14.2,0,0),box(.75,4.75,1.5,M.oak,5,3.125,0));
+fore.add(box(14.2,2.5,1.5,M.pine,7.1,0,0),cylX(1,.09,M.steel,-.09,0,0),box(.75,4.25,1.5,M.oak,5,3.375,0));
 const eye=(g,x,d)=>{const t=sh(new THREE.Mesh(new THREE.TorusGeometry(.26,.07,10,24),M.steel));t.position.set(x,SY,0);t.rotation.x=Math.PI/2;g.add(t,cylX(.07,.5,M.steel,d<0?x-.75:x+.25,SY,0));};
 eye(upper,-5.1,-1);eye(fore,4.1,1);
 M.cord=new THREE.MeshStandardMaterial({color:0xc2491b,roughness:.9});
@@ -154,29 +155,30 @@ function coil(pathFn,turns,R,r,hook){const pts=[],n=turns*14;
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n*2,r,7,false);}
 const sprL=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.spring)),eSpr=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.spring)),eCab=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.dark));scene.add(sprL,eSpr,eCab);
 const cordL=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.cord)),cordR=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.cord));scene.add(cordL,cordR);
-const CA=s=>new THREE.Vector3(-4,0,s*.75),CB=s=>fore.localToWorld(new THREE.Vector3(2.5,0,s*1.25));let CLEN=0;
+const CA=s=>new THREE.Vector3(-4,0,s*.75),CB=s=>fore.localToWorld(new THREE.Vector3(2.5,0,s*.75));let CLEN=0;
 const ant=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.spring)),cable=sh(new THREE.Mesh(new THREE.BufferGeometry(),M.dark));fore.add(ant,cable);
 const UP=new THREE.Vector3(0,1,0);
 function straight(a,b){const d=b.clone().sub(a),ax=d.clone().normalize(),u=new THREE.Vector3().crossVectors(ax,UP).normalize(),v=new THREE.Vector3().crossVectors(ax,u);
   return t=>({p:a.clone().addScaledVector(d,t),u,v});}
 
-/* carrier and sword (ride on the antenna spring) */
-const car=new THREE.Group();fore.add(car);
-car.add(cylX(1,.09,M.steel,-.09,0,0),box(14,1.5,1.5,M.pine,7,0,0));
-const HY=.75+.62;
-car.add(cylX(.55,10.6,M.leather,1.6,HY,0),box(10.4,.12,1.2,M.rubber,6.9,.81,0));
-const pom=sh(new THREE.Mesh(new THREE.SphereGeometry(.85,28,18),M.steel));pom.scale.x=1.25;pom.position.set(.9,HY,0);car.add(pom);
-car.add(box(.45,.55,9.5,M.steel,12.45,HY,0));
+/* wrist lock block, hand clamp and sword */
+const cylZ=(r,len,mat,x,y,z0,seg=32)=>{const m=sh(new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),mat));m.rotation.x=Math.PI/2;m.position.set(x,y,z0+len/2);return m;};
+const K=new THREE.Group();K.position.set(12.9,0,1.5);fore.add(K);
+K.add(box(6,2.5,1.5,M.pine,1.75,0,0),cylX(1,.09,M.steel,4.75,0,0),cylZ(.25,3.7,M.steel,0,0,-2.6),cylZ(.44,.3,M.steel,0,0,-2.6,6),cylZ(.8,.55,M.rubber,0,0,.78,8),cylZ(.17,.08,M.dark,1.7,.7,.75));
+const car=new THREE.Group(),hand=new THREE.Group();K.add(ant,cable,car);car.add(hand);hand.position.x=1.34;hand.rotation.z=Math.PI/2;
+car.add(cylX(1,.09,M.steel,0,0,0));
+for(const y of [.69,-.69])hand.add(box(3,1.12,2.6,M.oak,0,y,0));
+hand.add(cylX(.6,3.02,M.rubber,-1.51,0,0));
+for(const z of [.95,-.95]){hand.add(cylY(.13,3.1,M.steel,0,-1.6,z,14),cylY(.26,.12,M.steel,0,1.25,z,6),box(.16,.34,.95,M.steel,0,-1.5,z),cylY(.2,.2,M.steel,0,-1.45,z,6));}
+hand.add(cylX(.5,11.2,M.leather,-9.5,0,0),box(.45,9.5,.55,M.steel,1.95,0,0));
+const pom=sh(new THREE.Mesh(new THREE.SphereGeometry(.8,28,18),M.steel));pom.position.set(-10.1,0,0);hand.add(pom);
 (function(){const s=new THREE.Shape();s.moveTo(0,-.85);s.lineTo(24,-.5);s.lineTo(24,.5);s.lineTo(0,.85);s.closePath();
-  const b=sh(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.2,bevelEnabled:false}),M.blade));b.rotation.x=Math.PI/2;b.position.set(12.67,HY+.1,0);car.add(b);})();
-for(const x of [4,9.5]){const u=sh(new THREE.Mesh(new THREE.TorusGeometry(.69,.11,10,24,Math.PI),M.steel));u.rotation.y=Math.PI/2;u.position.set(x,HY,0);car.add(u);
-  for(const z of [.69,-.69])car.add(cylY(.11,2.45,M.steel,x,HY-2.45,z,14),hexY(.2,.18,M.steel,x,-.95,z));
-  car.add(box(.5,.1,1.9,M.steel,x,-.79,0));}
+  const b=sh(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.2,bevelEnabled:false}),M.blade));b.position.set(2.17,0,-.1);hand.add(b);})();
 
 /* labels */
 const W3=(g,x,y,z)=>g.localToWorld(new THREE.Vector3(x,y,z));
 const tagPts=[[1,()=>new THREE.Vector3(-12,1.3,0)],[2,()=>eSpr.userData.mid||new THREE.Vector3()],[3,()=>sprL.userData.mid||new THREE.Vector3()],[4,()=>new THREE.Vector3(-6,3.2,.76)],
- [5,()=>cordR.userData.mid||new THREE.Vector3()],[6,()=>W3(fore,10,.8,0)],[7,()=>W3(fore,16,1.3,0)],[8,()=>W3(car,7,-.2,.8)],[9,()=>W3(car,4,HY+.85,0)],[10,()=>W3(car,24,HY+.3,0)]];
+ [5,()=>cordR.userData.mid||new THREE.Vector3()],[6,()=>W3(fore,9.5,1.3,0)],[7,()=>W3(K,6.5,0,1)],[8,()=>W3(K,2.2,.2,.8)],[9,()=>W3(hand,0,1.3,1.35)],[10,()=>W3(hand,16,.3,.15)]];
 const tags=tagPts.map(([n])=>{const d=document.createElement('div');d.className='tag';d.textContent=n;stage.appendChild(d);return d;});
 
 let need=true;const ask=()=>{need=true;};
@@ -187,7 +189,8 @@ function pose(a,dn){const D=Math.PI/180,c=new THREE.Vector3(1,0,0).applyEuler(ne
   return new THREE.QuadraticBezierCurve3(E0,E1,E2);}
 pose(45,0);CLEN=Math.max(CA(1).distanceTo(CB(1)),CA(-1).distanceTo(CB(-1)));
 function apply(){
-  const a=+$('elb').value,dn=+$('edn').value,ud=+$('wud').value,lr=+$('wlr').value,D=Math.PI/180;
+  const a=+$('elb').value,dn=+$('edn').value,ud=+$('wud').value,lr=+$('wlr').value,ba=+$('bang').value,D=Math.PI/180;
+  $('o_bang').textContent=ba+'°';K.rotation.z=-(90-ba)*D;
   $('o_elb').textContent=a+'°';$('o_edn').textContent=dn+'°';$('o_wud').textContent=ud+'°';$('o_wlr').textContent=lr+'°';
   const eb=pose(a,dn);
   const ep=t=>{const p=eb.getPoint(t),tg=eb.getTangent(t),u=new THREE.Vector3().crossVectors(tg,UPV).normalize(),v=new THREE.Vector3().crossVectors(tg,u);return{p,u,v};};
@@ -198,7 +201,7 @@ function apply(){
   {const A=new THREE.Vector3(-5.1,SY,0),B=W3(fore,4.1,SY,0);sprL.geometry.dispose();sprL.geometry=coil(straight(A,B),30,.34,.065,.06);sprL.userData.mid=A.clone().lerp(B,.5).add(new THREE.Vector3(0,.6,0));}
   // antenna spring: bent centre line from the forearm end to the carrier
   const L=3.7,c=new THREE.Vector3(1,0,0).applyEuler(new THREE.Euler(0,-lr*D,ud*D,'YZX'));
-  const P0=new THREE.Vector3(14.29,0,0),P1=P0.clone().add(new THREE.Vector3(L/2,0,0)),P2=P1.clone().addScaledVector(c,L/2);
+  const P0=new THREE.Vector3(4.84,0,0),P1=P0.clone().add(new THREE.Vector3(L/2,0,0)),P2=P1.clone().addScaledVector(c,L/2);
   const bez=new THREE.QuadraticBezierCurve3(P0,P1,P2);
   const path=t=>{const p=bez.getPoint(t),tg=bez.getTangent(t),u=new THREE.Vector3().crossVectors(tg,UP).normalize(),v=new THREE.Vector3().crossVectors(tg,u);return{p,u,v};};
   ant.geometry.dispose();ant.geometry=coil(path,9,.72,.11,.001);
@@ -206,7 +209,7 @@ function apply(){
   car.position.copy(P2);car.rotation.set(0,-lr*D,ud*D,'YZX');
   for(const t of tags)t.style.display=$('tags').checked?'':'none';
   ask();}
-for(const id of ['elb','edn','wud','wlr','tags'])$(id).addEventListener('input',apply);
+for(const id of ['elb','edn','bang','wud','wlr','tags'])$(id).addEventListener('input',apply);
 $('home').addEventListener('click',()=>{home();ask();});ctl.addEventListener('change',ask);
 function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();ask();}
 new ResizeObserver(size).observe(stage);size();apply();
@@ -215,7 +218,7 @@ const v=new THREE.Vector3();
   const w=stage.clientWidth,h=stage.clientHeight;
   tagPts.forEach(([n,f],i)=>{v.copy(f()).project(cam);tags[i].style.left=((v.x+1)/2*w)+'px';tags[i].style.top=((1-v.y)/2*h)+'px';tags[i].style.visibility=v.z<1?'visible':'hidden';});
 })();
-const ids=['elb','edn','wud','wlr'];
+const ids=['elb','edn','bang','wud','wlr'];
 window.claude?.hot?.snapshot?.(()=>({v:ids.map(i=>$(i).value),t:$('tags').checked}));
 const restore=d=>{if(d&&d.v){ids.forEach((i,k)=>$(i).value=d.v[k]);$('tags').checked=d.t;apply();}};
 if(window.claude?.hot?.ready)window.claude.hot.ready(restore);else restore(window.claude?.hot?.data);
