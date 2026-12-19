@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shoulder joint in 3D</title>
+<meta name="claude:search" content="Rendered 3D model of the lockable shoulder joint for a wall-mounted sword sparring arm. Drag to orbit, change the guard angle, pull the lock pin, and explode the assembly to see how the post, cheek plates, flange bearings, axle bolt, sector plate and pull pin fit together. A numbered assembly drawing with a parts legend.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: the rendered model fills the sheet; controls and the numbered parts legend sit beside it. */
+  --paper:#e9eeec; --sheet:#fbfcfb; --ink:#16242b; --muted:#5a6a70; --line:#c5cfcd; --accent:#c2491b; --stage:#dfe6e4;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Barlow','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--paper:#0f171b;--sheet:#162127;--ink:#e2ebed;--muted:#92a3a9;--line:#2d3d44;--accent:#f27a45;--stage:#1d2a30;color-scheme:dark}
+}
+:root[data-theme="dark"]{--paper:#0f171b;--sheet:#162127;--ink:#e2ebed;--muted:#92a3a9;--line:#2d3d44;--accent:#f27a45;--stage:#1d2a30;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.45 var(--body)}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
+h1{font:600 30px/1.1 var(--display);margin:0}
+h2{font:600 12px/1.2 var(--body);margin:0;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+p{margin:0;max-width:70ch}.lede{color:var(--muted)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:6px;overflow:hidden;aspect-ratio:4/3;min-height:320px;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.tag{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:var(--sheet);color:var(--ink);border:1.5px solid var(--ink);font:600 13px/21px var(--body);text-align:center;pointer-events:none}
+.hint{position:absolute;left:10px;bottom:8px;font-size:12.5px;color:var(--muted);pointer-events:none}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.f{display:grid;grid-template-columns:1fr auto;gap:1px 8px;align-items:baseline}
+.f label{font-size:13.5px}.f output{font:500 12.5px ui-monospace,Menlo,monospace;color:var(--muted)}
+.f input[type=range]{grid-column:1/-1;width:100%;margin:0;accent-color:var(--accent)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px}
+.chk input{accent-color:var(--accent);width:16px;height:16px}
+ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+li{display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:14px}
+li b{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);font:600 12px/19px var(--body);text-align:center}
+li span small{display:block;color:var(--muted);font-size:12.5px}
+button{font:500 14px var(--body);padding:6px 12px;border:1px solid var(--ink);border-radius:4px;background:var(--sheet);color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:var(--sheet)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#err{padding:24px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Shoulder joint in 3D</h1>
+    <p class="lede">A rendered model of the lockable shoulder, to scale in inches. Drag to turn it, scroll or pinch to zoom.</p>
+  </header>
+  <div class="cols">
+    <div class="stage" id="stage"><div class="hint">Drag to orbit · scroll to zoom · right-drag to pan</div></div>
+    <div class="side">
+      <div class="card">
+        <h2>Controls</h2>
+        <div class="f"><label for="ang">Guard angle</label><output id="o_ang"></output><input type="range" id="ang" min="-45" max="45" step="15" value="0"></div>
+        <div class="f"><label for="exp">Pull the assembly apart</label><output id="o_exp"></output><input type="range" id="exp" min="0" max="1" step="0.02" value="0"></div>
+        <label class="chk"><input type="checkbox" id="pin"> Pull the lock pin</label>
+        <label class="chk"><input type="checkbox" id="ghost"> See through the near cheek</label>
+        <label class="chk"><input type="checkbox" id="tags" checked> Show part numbers</label>
+        <button type="button" id="home">Reset the view</button>
+      </div>
+      <div class="card">
+        <h2>Parts</h2>
+        <ol id="legend"></ol>
+      </div>
+    </div>
+  </div>
+  <p class="lede">How it works: the axle bolt and arm turn together in the two bearings. A sector plate fixed to the arm carries the arc of holes, and the pull pin, fixed in the near cheek, drops into whichever hole is in front of it. Pull the knob, move the arm, release.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+'use strict';
+const PARTS=[
+ [1,'Post','4x4, fixed to the wall'],
+ [2,'Cheek plates','1/2 in plywood, 12 × 8, one each side of the post'],
+ [3,'Flange bearings','12 mm bore, one on each cheek'],
+ [4,'Axle bolt and nut','M12 × 7 in; bearing set screws grip it'],
+ [5,'Upper arm','box beam, solid block at this end'],
+ [6,'Sector plate','3/8 in, fixed to the arm; holes every 15° on a 4 in radius'],
+ [7,'Pull pin','3/8 in plunger, body fixed in the near cheek'],
+ [8,'Spacer','fills the gap on the far side of the arm'],
+ [9,'Lag screws','four per cheek into the post']];
+document.getElementById('legend').innerHTML=PARTS.map(p=>`<li><b>${p[0]}</b><span>${p[1]}<small>${p[2]}</small></span></li>`).join('');
+const stage=document.getElementById('stage'),$=id=>document.getElementById(id);
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){stage.innerHTML='<div id="err">This browser could not start 3D graphics, so the model cannot be shown here.</div>';}
+if(renderer){
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(css('--stage'));
+const cam=new THREE.PerspectiveCamera(32,4/3,.5,400);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=false;ctl.minDistance=8;ctl.maxDistance=90;
+const home=()=>{cam.position.set(22,10,33);ctl.target.set(4,-.3,0);ctl.update();};home();
+
+/* environment for the metal reflections */
+(function(){const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,'#cfd6d8');gr.addColorStop(.55,'#8e979a');gr.addColorStop(1,'#4b4f50');
+  g.fillStyle=gr;g.fillRect(0,0,512,256);g.fillStyle='#fff';g.fillRect(60,30,90,50);g.fillRect(300,20,130,40);g.fillStyle='#2c3133';g.fillRect(200,150,60,40);
+  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;
+  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;})();
+scene.add(new THREE.HemisphereLight(0xffffff,0x9a8f80,.55));
+const sun=new THREE.DirectionalLight(0xfff4e6,1.15);sun.position.set(14,26,18);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:90});sun.shadow.bias=-.0006;sun.shadow.radius=4;scene.add(sun);
+
+/* materials */
+function woodTex(base,line,n,sx,sy){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<n;i++){const y=r()*256;g.strokeStyle=line;g.globalAlpha=.08+r()*.22;g.lineWidth=.6+r()*2.2;g.beginPath();g.moveTo(0,y);
+    g.bezierCurveTo(80,y+r()*8-4,170,y+r()*8-4,256,y+r()*6-3);g.stroke();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(sx,sy);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
+const M={
+  pine:new THREE.MeshStandardMaterial({map:woodTex('#dcb983','#7a5328',70,.12,.5),roughness:.78,metalness:0}),
+  post:new THREE.MeshStandardMaterial({map:woodTex('#c9a26b','#6a4520',90,.5,.06),roughness:.85,metalness:0}),
+  ply:new THREE.MeshStandardMaterial({map:woodTex('#e3cfa4','#9b7a4a',40,.1,.1),roughness:.7,metalness:0,transparent:true,opacity:1}),
+  plyB:new THREE.MeshStandardMaterial({map:woodTex('#e3cfa4','#9b7a4a',40,.1,.1),roughness:.7,metalness:0}),
+  steel:new THREE.MeshStandardMaterial({color:0xb9c0c4,roughness:.32,metalness:1}),
+  zinc:new THREE.MeshStandardMaterial({color:0x8f989d,roughness:.5,metalness:.85}),
+  dark:new THREE.MeshStandardMaterial({color:0x3a4043,roughness:.38,metalness:.9}),
+  black:new THREE.MeshStandardMaterial({color:0x17191a,roughness:.35,metalness:.1}),
+  nylon:new THREE.MeshStandardMaterial({color:0xf1efe6,roughness:.6,metalness:0}),
+  wall:new THREE.MeshStandardMaterial({color:new THREE.Color(css('--stage')).multiplyScalar(1.04),roughness:.95,metalness:0})};
+const sh=(m,c=true,r=true)=>{m.castShadow=c;m.receiveShadow=r;return m;};
+const box=(w,h,d,mat,x=0,y=0,z=0)=>{const m=sh(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat));m.position.set(x,y,z);return m;};
+const cylZ=(r,len,mat,x,y,z0,seg=40)=>{const m=sh(new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),mat));m.rotation.x=Math.PI/2;m.position.set(x,y,z0+len/2);return m;};
+const circ=(x,y,r)=>{const p=new THREE.Path();p.absarc(x,y,r,0,Math.PI*2,true);return p;};
+const plate=(shape,t,mat,z0)=>{const m=sh(new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:t,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1,curveSegments:28}),mat));m.position.z=z0;return m;};
+
+/* fixed parts */
+const wall=sh(new THREE.Mesh(new THREE.PlaneGeometry(160,120),M.wall),false,true);wall.rotation.y=Math.PI/2;wall.position.x=-7;scene.add(wall);
+scene.add(box(3.5,60,3.5,M.post,-5.25,-6,0));
+
+const R=4,HOLES=[-45,-30,-15,0,15,30,45];
+function cheekShape(pinHole){const s=new THREE.Shape();const x0=-6.6,x1=5.6,y0=-4,y1=4,r=.5;
+  s.moveTo(x0+r,y0);s.lineTo(x1-r,y0);s.absarc(x1-r,y0+r,r,-Math.PI/2,0);s.lineTo(x1,y1-r);s.absarc(x1-r,y1-r,r,0,Math.PI/2);
+  s.lineTo(x0+r,y1);s.absarc(x0+r,y1-r,r,Math.PI/2,Math.PI);s.lineTo(x0,y0+r);s.absarc(x0+r,y0+r,r,Math.PI,Math.PI*1.5);
+  s.holes.push(circ(0,0,.27));if(pinHole)s.holes.push(circ(R,0,.21));return s;}
+const near=new THREE.Group(),far=new THREE.Group();scene.add(near,far);
+near.add(plate(cheekShape(true),.5,M.ply,1.75));far.add(plate(cheekShape(false),.5,M.plyB,-2.25));
+const hex=(r,h,mat,x,y,z0)=>cylZ(r,h,mat,x,y,z0,6);
+const lagN=new THREE.Group(),lagF=new THREE.Group();scene.add(lagN,lagF);
+for(const x of [-6,-4.3])for(const y of [-3,3]){lagN.add(hex(.3,.22,M.zinc,x,y,2.25),cylZ(.42,.05,M.zinc,x,y,2.25));lagF.add(hex(.3,.22,M.zinc,x,y,-2.47),cylZ(.42,.05,M.zinc,x,y,-2.3));}
+
+function bearing(sign){const g=new THREE.Group();const s=new THREE.Shape();s.absellipse(0,0,.78,1.3,0,Math.PI*2,false,0);
+  s.holes.push(circ(0,0,.5),circ(0,.98,.13),circ(0,-.98,.13));
+  const fl=plate(s,.24,M.zinc,0);g.add(fl);
+  const boss=sh(new THREE.Mesh(new THREE.CylinderGeometry(.66,.74,.5,40,1,true),M.zinc));boss.rotation.x=Math.PI/2;boss.position.z=.24+.25;boss.material=M.zinc.clone();boss.material.side=THREE.DoubleSide;g.add(boss);
+  const ball=sh(new THREE.Mesh(new THREE.SphereGeometry(.6,40,24),M.dark));ball.scale.z=.62;ball.position.z=.5;g.add(ball);
+  g.add(cylZ(.36,.95,M.steel,0,0,.1));
+  for(const y of [.98,-.98])g.add(hex(.2,.14,M.steel,0,y,.24));
+  if(sign<0){g.rotation.y=Math.PI;g.position.z=-2.25;}else g.position.z=2.25;return g;}
+const bN=bearing(1),bF=bearing(-1);scene.add(bN,bF);
+
+const bolt=new THREE.Group();bolt.add(cylZ(.236,7.1,M.steel,0,0,-3.55),hex(.44,.32,M.steel,0,0,3.4),cylZ(.5,.06,M.steel,0,0,3.34));scene.add(bolt);
+const nut=new THREE.Group();nut.add(hex(.44,.4,M.steel,0,0,-3.75),cylZ(.5,.06,M.steel,0,0,-3.38));scene.add(nut);
+const spacer=cylZ(.7,.5,M.nylon,0,0,-1.75);scene.add(spacer);
+
+/* pull pin, fixed in the near cheek */
+const pinBody=new THREE.Group(),pinMove=new THREE.Group();
+pinBody.add(cylZ(.48,1.3,M.dark,R,0,2.25),hex(.66,.22,M.steel,R,0,2.25),cylZ(.56,.12,M.steel,R,0,3.43));
+pinMove.add(cylZ(.185,1.25,M.steel,R,0,1.2),cylZ(.11,.75,M.steel,R,0,3.5));
+const knob=sh(new THREE.Mesh(new THREE.SphereGeometry(.52,32,20),M.black));knob.position.set(R,0,4.55);pinMove.add(knob);
+const pin=new THREE.Group();pin.add(pinBody,pinMove);scene.add(pin);
+
+/* arm: box beam plus sector plate, turning about the axle */
+const arm=new THREE.Group();scene.add(arm);
+arm.add(box(17.6,.75,2.5,M.pine,7.4,.75,0),box(17.6,.75,2.5,M.pine,7.4,-.75,0),box(6,.75,2.5,M.pine,1.6,0,0),box(3,.75,2.5,M.pine,14.7,0,0));
+const sector=(function(){const s=new THREE.Shape(),a=58*Math.PI/180,Ro=5;
+  s.moveTo(-1.25,-1.1);s.lineTo(Ro*Math.cos(-a),Ro*Math.sin(-a));s.absarc(0,0,Ro,-a,a,false);s.lineTo(-1.25,1.1);s.closePath();
+  s.holes.push(circ(0,0,.27));for(const h of HOLES)s.holes.push(circ(R*Math.cos(h*Math.PI/180),R*Math.sin(h*Math.PI/180),.2));
+  return plate(s,.375,M.steel.clone(),1.25);})();
+sector.material.roughness=.45;arm.add(sector);
+for(const [x,y] of [[1.7,.75],[2.9,-.75]])arm.add(cylZ(.2,.05,M.dark,x,y,1.625));
+
+/* labels */
+const tagPts=[[1,()=>new THREE.Vector3(-5.25,6.5,1.75)],[2,()=>new THREE.Vector3(3,3.2,2.25+near.position.z)],[3,()=>new THREE.Vector3(0,1.3,2.5+bN.position.z-2.25)],
+  [4,()=>new THREE.Vector3(0,0,3.8+bolt.position.z)],[5,()=>arm.localToWorld(new THREE.Vector3(11,1.13,0))],[6,()=>arm.localToWorld(new THREE.Vector3(4.6,-2.2,1.63)).add(new THREE.Vector3(0,0,sector.position.z-1.25))],
+  [7,()=>new THREE.Vector3(R,0,5.1+pin.position.z+pinMove.position.z)],[8,()=>new THREE.Vector3(0,.7,-1.5+spacer.position.z+1.5)],[9,()=>new THREE.Vector3(-6,3,2.5+lagN.position.z)]];
+const tags=tagPts.map(([n])=>{const d=document.createElement('div');d.className='tag';d.textContent=n;stage.appendChild(d);return d;});
+
+/* state */
+let need=true;const ask=()=>{need=true;};
+function apply(){
+  const a=+$('ang').value,e=+$('exp').value,pulled=$('pin').checked;
+  $('o_ang').textContent=(a>0?'+':'')+a+'°';$('o_exp').textContent=Math.round(e*100)+'%';
+  arm.rotation.z=a*Math.PI/180;
+  near.position.z=3*e;lagN.position.z=4.6*e;bN.position.z=2.25+6.2*e;bolt.position.z=11*e;pin.position.z=8*e;sector.position.z=1.25+1.3*e;
+  far.position.z=-3*e;lagF.position.z=-4.6*e;bF.position.z=-2.25-6.2*e;nut.position.z=-9.5*e;spacer.position.z=-1.3*e;
+  pinMove.position.z=pulled?.75:0;
+  M.ply.opacity=$('ghost').checked?.22:1;M.ply.depthWrite=!$('ghost').checked;
+  for(const t of tags)t.style.display=$('tags').checked?'':'none';
+  ask();}
+for(const id of ['ang','exp','pin','ghost','tags'])$(id).addEventListener('input',apply);
+$('home').addEventListener('click',()=>{home();ask();});ctl.addEventListener('change',ask);
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();ask();}
+new ResizeObserver(size).observe(stage);size();apply();
+const v=new THREE.Vector3();
+(function loop(){requestAnimationFrame(loop);if(!need)return;need=false;scene.updateMatrixWorld(true);renderer.render(scene,cam);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  tagPts.forEach(([n,f],i)=>{v.copy(f()).project(cam);tags[i].style.left=((v.x+1)/2*w)+'px';tags[i].style.top=((1-v.y)/2*h)+'px';tags[i].style.visibility=v.z<1?'visible':'hidden';});
+})();
+window.claude?.hot?.snapshot?.(()=>({a:$('ang').value,e:$('exp').value,p:$('pin').checked,g:$('ghost').checked,t:$('tags').checked}));
+const restore=d=>{if(d&&'a' in d){$('ang').value=d.a;$('exp').value=d.e;$('pin').checked=d.p;$('ghost').checked=d.g;$('tags').checked=d.t;apply();}};
+if(window.claude?.hot?.ready)window.claude.hot.ready(restore);else restore(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
