@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="6.5in" height="5.65in" viewBox="-3.0 -1.75 6.5 5.65" font-family="sans-serif">
+<rect x="-2.5" y="-1.25" width="5.5" height="4.25" fill="none" stroke="black" stroke-width="0.015"/>
+<path d="M-2.5,1.25H1.25V-1.25" fill="none" stroke="black" stroke-width="0.008" stroke-dasharray="0.08 0.06"/><text x="-2.35" y="1.1" font-size="0.14">forearm sits here (end at the dashed line)</text>
+<circle cx="0.0000" cy="0.0000" r="0.25" fill="none" stroke="black" stroke-width="0.012"/><path d="M-0.1200,0.0000H0.1200M0.0000,-0.1200V0.1200" stroke="black" stroke-width="0.006"/><text x="0.260" y="0.050" font-size="0.13">pivot 1/2</text>
+<circle cx="2.0000" cy="0.0000" r="0.1955" fill="none" stroke="black" stroke-width="0.012"/><path d="M1.8800,0.0000H2.1200M2.0000,-0.1200V0.1200" stroke="black" stroke-width="0.006"/><text x="2.260" y="0.050" font-size="0.13">blade 90°</text>
+<circle cx="1.9319" cy="0.5176" r="0.1955" fill="none" stroke="black" stroke-width="0.012"/><path d="M1.8119,0.5176H2.0519M1.9319,0.3976V0.6376" stroke="black" stroke-width="0.006"/><text x="2.192" y="0.568" font-size="0.13">blade 75°</text>
+<circle cx="1.7321" cy="1.0000" r="0.1955" fill="none" stroke="black" stroke-width="0.012"/><path d="M1.6121,1.0000H1.8521M1.7321,0.8800V1.1200" stroke="black" stroke-width="0.006"/><text x="1.992" y="1.050" font-size="0.13">blade 60°</text>
+<circle cx="1.4142" cy="1.4142" r="0.1955" fill="none" stroke="black" stroke-width="0.012"/><path d="M1.2942,1.4142H1.5342M1.4142,1.2942V1.5342" stroke="black" stroke-width="0.006"/><text x="1.674" y="1.464" font-size="0.13">blade 45°</text>
+<circle cx="1.0000" cy="1.7321" r="0.1955" fill="none" stroke="black" stroke-width="0.012"/><path d="M0.8800,1.7321H1.1200M1.0000,1.6121V1.8521" stroke="black" stroke-width="0.006"/><text x="1.260" y="1.782" font-size="0.13">blade 30°</text>
+<circle cx="0.5176" cy="1.9319" r="0.1955" fill="none" stroke="black" stroke-width="0.012"/><path d="M0.3976,1.9319H0.6376M0.5176,1.8119V2.0519" stroke="black" stroke-width="0.006"/><text x="0.778" y="1.982" font-size="0.13">blade 15°</text>
+<circle cx="0.0000" cy="2.0000" r="0.1955" fill="none" stroke="black" stroke-width="0.012"/><path d="M-0.1200,2.0000H0.1200M0.0000,1.8800V2.1200" stroke="black" stroke-width="0.006"/><text x="0.260" y="2.050" font-size="0.13">blade 0°</text>
+<path d="M-2.5,3.45H-1.5M-2.5,3.4V3.5M-1.5,3.4V3.5" stroke="black" stroke-width="0.012"/><text x="-2.5" y="3.7" font-size="0.15">1 inch: measure after printing at 100%. Lock holes 25/64 on a 2 in radius.</text>
+</svg>
